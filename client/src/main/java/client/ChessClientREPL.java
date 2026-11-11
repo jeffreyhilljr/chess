@@ -1,6 +1,7 @@
 package client;
 
 import exception.ClientException;
+import model.LoginRequest;
 import model.RegisterRequest;
 
 import java.util.Arrays;
@@ -97,8 +98,14 @@ public class ChessClientREPL {
         return "Registered and logged in as " + result.username();
     }
 
-    private String login(String[] params) {
-        return "still need code";
+    private String login(String[] params) throws ClientException {
+        if (params.length != 2) {
+            return "Usage: login <USERNAME> <PASSWORD>";
+        }
+        var result = facade.login(new LoginRequest(params[0], params[1]));
+        authToken = result.authToken();
+        currentState = State.SIGNEDIN;
+        return "Logged in as " + result.username();
     }
 
     private String logout() throws ClientException {

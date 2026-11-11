@@ -29,6 +29,12 @@ public class ServerFacade {
         return handleResponse(response, RegisterResult.class);
     }
 
+    public LoginResult login(LoginRequest loginRequest) throws ClientException {
+        var request = buildRequest("POST", "/session", loginRequest, null);
+        var response = sendRequest(request);
+        return handleResponse(response, LoginResult.class);
+    }
+
     public void logout(String authToken) throws ClientException {
         var request = buildRequest("DELETE", "/session", null, authToken);
         var response = sendRequest(request);
