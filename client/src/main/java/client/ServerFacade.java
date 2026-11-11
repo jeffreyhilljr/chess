@@ -23,12 +23,19 @@ public class ServerFacade {
 //        return handleResponse(response, Pet.class);
 //    }
 
-    private HttpRequest buildRequest(String method, String path, Object body) {
+    public void register() {
+
+    }
+
+    private HttpRequest buildRequest(String method, String path, Object body, String authToken) {
         var request = HttpRequest.newBuilder()
                 .uri(URI.create(serverUrl + path))
                 .method(method, makeRequestBody(body));
         if (body != null) {
             request.setHeader("Content-Type", "application/json");
+        }
+        if (authToken != null) {
+            request.setHeader("authorization", authToken);
         }
         return request.build();
     }
