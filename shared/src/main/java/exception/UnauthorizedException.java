@@ -1,4 +1,4 @@
-package exception.exception;
+package exception;
 
 public class UnauthorizedException extends ServiceException {
     public UnauthorizedException() {

@@ -1,10 +1,10 @@
 package service;
 
 import dataaccess.*;
-import exception.exception.AlreadyTakenException;
-import exception.exception.BadRequestException;
-import exception.exception.ServiceException;
-import exception.exception.UnauthorizedException;
+import exception.AlreadyTakenException;
+import exception.BadRequestException;
+import exception.ServiceException;
+import exception.UnauthorizedException;
 import model.*;
 import org.mindrot.jbcrypt.BCrypt;
 

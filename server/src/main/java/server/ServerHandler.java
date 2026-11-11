@@ -7,7 +7,7 @@ import model.*;
 import service.ClearService;
 import service.GameService;
 import service.UserService;
-import exception.exception.ServiceException;
+import exception.ServiceException;
 
 import java.util.Map;
 

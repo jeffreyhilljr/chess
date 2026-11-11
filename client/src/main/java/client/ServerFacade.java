@@ -2,6 +2,7 @@ package client;
 
 import com.google.gson.Gson;
 import exception.ClientException;
+import model.*;
 
 import java.net.*;
 import java.net.http.*;
@@ -23,8 +24,10 @@ public class ServerFacade {
 //        return handleResponse(response, Pet.class);
 //    }
 
-    public void register() {
-
+    public RegisterResult register(RegisterRequest registerRequest) {
+        var request = buildRequest("POST", "/user", registerRequest, null);
+        var response = sendRequest(request);
+        return handleResponse(response, RegisterResult.class);
     }
 
     private HttpRequest buildRequest(String method, String path, Object body, String authToken) {
