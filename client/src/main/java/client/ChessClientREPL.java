@@ -1,10 +1,13 @@
 package client;
 
 import exception.ClientException;
+import model.GameDataSummary;
 import model.LoginRequest;
 import model.RegisterRequest;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Scanner;
 
 public class ChessClientREPL {
@@ -68,6 +71,7 @@ public class ChessClientREPL {
             String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
             return switch (cmd) {
                 case "logout" -> logout();
+                case "listgames" -> listGames();
                 case "quit" -> "quit";
                 case "clear" -> clear();
                 default -> help();
@@ -113,6 +117,20 @@ public class ChessClientREPL {
         currentState = State.SIGNEDOUT;
         authToken = null;
         return "Logged out";
+    }
+
+    private String listGames() throws ClientException {
+        var result = facade.listGames(authToken);
+        List<GameDataSummary> games = new ArrayList<>(result.games());
+        var sb = new StringBuilder();
+        for (int i = 0; i < games.size(); i++) {
+            var game = games.get(i);
+            sb.append("   " + game.gameID() + ":")
+                    .append("White: " + game.whiteUsername() + ", ")
+                    .append("Black: " + game.blackUsername() + ", ")
+                    .append("\n");
+        }
+        return sb.toString();
     }
 
     private String help() {

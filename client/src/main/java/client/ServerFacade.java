@@ -41,6 +41,12 @@ public class ServerFacade {
         handleResponse(response, RegisterResult.class);
     }
 
+    public ListGamesResult listGames(String authToken) throws ClientException {
+        var request = buildRequest("GET", "/game", null, authToken);
+        var response = sendRequest(request);
+        return handleResponse(response, ListGamesResult.class);
+    }
+
     private HttpRequest buildRequest(String method, String path, Object body, String authToken) {
         var request = HttpRequest.newBuilder()
                 .uri(URI.create(serverUrl + path))
