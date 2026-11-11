@@ -1,10 +1,8 @@
 package client;
 
+import chess.ChessGame;
 import exception.ClientException;
-import model.CreateGameRequest;
-import model.GameDataSummary;
-import model.LoginRequest;
-import model.RegisterRequest;
+import model.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -73,6 +71,7 @@ public class ChessClientREPL {
             return switch (cmd) {
                 case "logout" -> logout();
                 case "create" -> creatGame(params);
+                case "join" -> joinGame(params);
                 case "list" -> listGames();
                 case "quit" -> "quit";
                 case "clear" -> clear();
@@ -129,15 +128,27 @@ public class ChessClientREPL {
         return "Created game (ID: " + result.gameID() + ")";
     }
 
+    private String joinGame(String[] params) throws ClientException {
+        if (params.length != 2) {
+            return "Usage: join <ID> [WHITE|BLACK]"
+        }
+        facade.joinGame(authToken, new JoinGameRequest(ChessGame.TeamColor.valueOf(params[1]), Integer.parseInt(params[0])));
+        return "Joined game " + params[0] + " as " + params[1];
+    }
+
     private String listGames() throws ClientException {
         var result = facade.listGames(authToken);
         List<GameDataSummary> games = new ArrayList<>(result.games());
+        if (games.isEmpty()) {
+            return "No games found";
+        }
         var sb = new StringBuilder();
         for (int i = 0; i < games.size(); i++) {
             var game = games.get(i);
-            sb.append("   " + game.gameID() + ":")
-                    .append("White: " + game.whiteUsername() + ", ")
-                    .append("Black: " + game.blackUsername() + ", ")
+            sb.append("   " + game.gameID() + ": ")
+                    .append(game.gameName() + " ")
+                    .append("White - " + game.whiteUsername() + ", ")
+                    .append("Black - " + game.blackUsername())
                     .append("\n");
         }
         return sb.toString();

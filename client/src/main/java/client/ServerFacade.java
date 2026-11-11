@@ -20,7 +20,7 @@ public class ServerFacade {
     public void clear() throws ClientException {
         var request = buildRequest("DELETE", "/db", null, null);
         var response = sendRequest(request);
-        handleResponse(response, RegisterResult.class);
+        handleResponse(response, null);
     }
 
     public RegisterResult register(RegisterRequest registerRequest) throws ClientException {
@@ -38,13 +38,19 @@ public class ServerFacade {
     public void logout(String authToken) throws ClientException {
         var request = buildRequest("DELETE", "/session", null, authToken);
         var response = sendRequest(request);
-        handleResponse(response, RegisterResult.class);
+        handleResponse(response, null);
     }
 
     public CreateGameResult createGame(String authToken, CreateGameRequest createGameRequest) throws ClientException {
         var request = buildRequest("POST", "/game", createGameRequest, authToken);
         var response = sendRequest(request);
         return handleResponse(response, CreateGameResult.class);
+    }
+
+    public void joinGame(String authToken, JoinGameRequest joinGameRequest) throws  ClientException {
+        var request = buildRequest("PUT", "/game", joinGameRequest, authToken);
+        var response = sendRequest(request);
+        handleResponse(response, null);
     }
 
     public ListGamesResult listGames(String authToken) throws ClientException {
