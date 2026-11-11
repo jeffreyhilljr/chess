@@ -60,6 +60,15 @@ public class ChessClientREPL {
         }
     }
 
+    private String handlePostLogin(String input) {
+        return "still need code";
+    }
+
+    private String clear() throws ClientException {
+        facade.clear();
+        return "All data cleared";
+    }
+
     private String register(String[] params) throws ClientException {
         if (params.length != 3) {
             return "Usage: register <USERNAME> <PASSWORD> <EMAIL>";
@@ -71,10 +80,6 @@ public class ChessClientREPL {
     }
 
     private String login(String[] params) {
-        return "still need code";
-    }
-
-    private String handlePostLogin(String input) {
         return "still need code";
     }
 
@@ -98,9 +103,5 @@ public class ChessClientREPL {
                 - help - with possible commands
                 - clear - all data
                 """;
-    }
-
-    private String clear() {
-        return "still need code";
     }
 }

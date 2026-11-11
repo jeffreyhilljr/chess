@@ -17,6 +17,12 @@ public class ServerFacade {
         serverUrl = url;
     }
 
+    public void clear() throws ClientException {
+        var request = buildRequest("DELETE", "/db", null, null);
+        var response = sendRequest(request);
+        handleResponse(response, RegisterResult.class);
+    }
+
     public RegisterResult register(RegisterRequest registerRequest) throws ClientException {
         var request = buildRequest("POST", "/user", registerRequest, null);
         var response = sendRequest(request);
