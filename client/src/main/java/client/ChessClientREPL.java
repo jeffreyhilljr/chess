@@ -1,6 +1,7 @@
 package client;
 
 import exception.ClientException;
+import model.RegisterRequest;
 
 import java.util.Arrays;
 import java.util.Scanner;
@@ -14,6 +15,7 @@ public class ChessClientREPL {
 
     private State currentState = State.SIGNEDOUT;
     private final ServerFacade facade;
+    private String authToken;
 
     public ChessClientREPL(ServerFacade facade) {
         this.facade = facade;
@@ -52,6 +54,24 @@ public class ChessClientREPL {
         }
     }
 
+    private String register(String[] params) {
+        if (params.length != 3) {
+            return "Usage: register <USERNAME> <PASSWORD> <EMAIL>";
+        }
+        var result = facade.register(new RegisterRequest(params[0], params[1], params[2]));
+        authToken = result.authToken();
+        currentState = State.SIGNEDIN;
+        return "Registered and logged in as " + result.username();
+    }
+
+    private String login(String[] params) {
+        return "still need code";
+    }
+
+    private String handlePostLogin(String input) {
+        return "still need code";
+    }
+
     private String help() {
         if (currentState == State.SIGNEDOUT) {
             return """
@@ -59,6 +79,7 @@ public class ChessClientREPL {
                     - login <USERNAME> <PASSWORD - to play chess
                     - quit - playing chess
                     - help - with possible commands
+                    - clear - all data
                     """;
         }
         return """
@@ -69,18 +90,7 @@ public class ChessClientREPL {
                 - logout - when you are done
                 - quit - playing chess
                 - help - with possible commands
+                - clear - all data
                 """;
-    }
-
-    private String register(String[] params) {
-        return "still need code";
-    }
-
-    private String login(String[] params) {
-        return "still need code";
-    }
-
-    private String handlePostLogin(String input) {
-        return "still need code";
     }
 }
