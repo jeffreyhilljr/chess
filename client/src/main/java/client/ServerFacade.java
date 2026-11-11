@@ -29,6 +29,12 @@ public class ServerFacade {
         return handleResponse(response, RegisterResult.class);
     }
 
+    public void logout(String authToken) throws ClientException {
+        var request = buildRequest("DELETE", "/session", null, authToken);
+        var response = sendRequest(request);
+        handleResponse(response, RegisterResult.class);
+    }
+
     private HttpRequest buildRequest(String method, String path, Object body, String authToken) {
         var request = HttpRequest.newBuilder()
                 .uri(URI.create(serverUrl + path))

@@ -61,7 +61,25 @@ public class ChessClientREPL {
     }
 
     private String handlePostLogin(String input) {
-        return "still need code";
+        try {
+            String[] tokens = input.toLowerCase().split(" ");
+            String cmd = (tokens.length > 0) ? tokens[0] : "help";
+            String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
+            return switch (cmd) {
+                case "logout" -> logout();
+                case "quit" -> "quit";
+                case "clear" -> clear();
+                default -> help();
+            };
+        } catch (ClientException ex) {
+            return switch (ex.getStatusCode()) {
+                case 0   -> "Unable to connect to the server.";
+                case 400 -> "Missing or invalid input. Type help for usage.";
+                case 401 -> "Incorrect username or password.";
+                case 403 -> "That username is already taken.";
+                default  -> "Error: " + ex.getMessage();
+            };
+        }
     }
 
     private String clear() throws ClientException {
@@ -81,6 +99,13 @@ public class ChessClientREPL {
 
     private String login(String[] params) {
         return "still need code";
+    }
+
+    private String logout() throws ClientException {
+        facade.logout(authToken);
+        currentState = State.SIGNEDOUT;
+        authToken = null;
+        return "Logged out";
     }
 
     private String help() {
