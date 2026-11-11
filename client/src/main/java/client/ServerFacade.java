@@ -1,9 +1,8 @@
 package client;
 
-import com.google.gson.Gson;
+import com.google.gson.*;
 import exception.ClientException;
 import model.*;
-
 import java.net.*;
 import java.net.http.*;
 import java.net.http.HttpRequest.BodyPublisher;
@@ -18,7 +17,7 @@ public class ServerFacade {
         serverUrl = url;
     }
 
-    public RegisterResult register(RegisterRequest registerRequest) {
+    public RegisterResult register(RegisterRequest registerRequest) throws ClientException {
         var request = buildRequest("POST", "/user", registerRequest, null);
         var response = sendRequest(request);
         return handleResponse(response, RegisterResult.class);
@@ -49,19 +48,22 @@ public class ServerFacade {
         try {
             return client.send(request, BodyHandlers.ofString());
         } catch (Exception ex) {
-            throw new ClientException(ex.getMessage());
+            throw new ClientException(0, "Unable to connect to the server");
         }
     }
 
     private <T> T handleResponse(HttpResponse<String> response, Class<T> responseClass) throws ClientException {
         var status = response.statusCode();
         if (!isSuccessful(status)) {
+            String message = "Request failed (" + status + ")";
             var body = response.body();
-            if (body != null) {
-                throw new ClientException("No JSON body");
+            if (body != null && !body.isEmpty()) {
+                var json = JsonParser.parseString(body).getAsJsonObject();
+                if (json.has("message")) {
+                    message = json.get("message").getAsString();
+                }
             }
-
-            throw new ClientException("Other failure");
+            throw new ClientException(status, message);
         }
 
         if (responseClass != null) {

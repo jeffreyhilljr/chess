@@ -15,7 +15,7 @@ public class ChessClientREPL {
 
     private State currentState = State.SIGNEDOUT;
     private final ServerFacade facade;
-    private String authToken;
+    private String authToken = null;
 
     public ChessClientREPL(ServerFacade facade) {
         this.facade = facade;
@@ -23,7 +23,6 @@ public class ChessClientREPL {
 
     public void run() {
         System.out.println("Welcome to Chess. Type Help to get started.");
-
         Scanner scanner = new Scanner(System.in);
 
         while (!currentState.equals(State.QUIT)) {
@@ -47,14 +46,21 @@ public class ChessClientREPL {
                 case "register" -> register(params);
                 case "login" -> login(params);
                 case "quit" -> "quit";
+                case "clear" -> clear();
                 default -> help();
             };
         } catch (ClientException ex) {
-            return "still need code";
+            return switch (ex.getStatusCode()) {
+                case 0   -> "Unable to connect to the server.";
+                case 400 -> "Missing or invalid input. Type help for usage.";
+                case 401 -> "Incorrect username or password.";
+                case 403 -> "That username is already taken.";
+                default  -> "Error: " + ex.getMessage();
+            };
         }
     }
 
-    private String register(String[] params) {
+    private String register(String[] params) throws ClientException {
         if (params.length != 3) {
             return "Usage: register <USERNAME> <PASSWORD> <EMAIL>";
         }
@@ -92,5 +98,9 @@ public class ChessClientREPL {
                 - help - with possible commands
                 - clear - all data
                 """;
+    }
+
+    private String clear() {
+        return "still need code";
     }
 }
