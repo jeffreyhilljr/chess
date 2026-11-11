@@ -18,12 +18,6 @@ public class ServerFacade {
         serverUrl = url;
     }
 
-//    public Pet addPet(Pet pet) throws ResponseException {
-//        var request = buildRequest("POST", "/pet", pet);
-//        var response = sendRequest(request);
-//        return handleResponse(response, Pet.class);
-//    }
-
     public RegisterResult register(RegisterRequest registerRequest) {
         var request = buildRequest("POST", "/user", registerRequest, null);
         var response = sendRequest(request);
