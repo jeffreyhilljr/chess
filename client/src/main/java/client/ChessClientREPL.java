@@ -1,6 +1,7 @@
 package client;
 
 import exception.ClientException;
+import model.CreateGameRequest;
 import model.GameDataSummary;
 import model.LoginRequest;
 import model.RegisterRequest;
@@ -71,7 +72,8 @@ public class ChessClientREPL {
             String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
             return switch (cmd) {
                 case "logout" -> logout();
-                case "listgames" -> listGames();
+                case "create" -> creatGame(params);
+                case "list" -> listGames();
                 case "quit" -> "quit";
                 case "clear" -> clear();
                 default -> help();
@@ -117,6 +119,14 @@ public class ChessClientREPL {
         currentState = State.SIGNEDOUT;
         authToken = null;
         return "Logged out";
+    }
+
+    private String creatGame(String[] params) throws ClientException {
+        if (params.length != 1) {
+            return "Usage: create <NAME>";
+        }
+        var result = facade.createGame(authToken, new CreateGameRequest(params[0]));
+        return "Created game (ID: " + result.gameID() + ")";
     }
 
     private String listGames() throws ClientException {
