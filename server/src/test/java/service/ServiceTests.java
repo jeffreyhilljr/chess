@@ -3,10 +3,14 @@ package service;
 import chess.ChessGame;
 import dataaccess.*;
 import dataaccess.sql.*;
+import exception.exception.AlreadyTakenException;
+import exception.exception.BadRequestException;
+import exception.exception.ServiceException;
+import exception.exception.UnauthorizedException;
 import model.*;
 import org.junit.jupiter.api.*;
 import org.mindrot.jbcrypt.BCrypt;
-import service.exception.*;
+
 import java.util.*;
 
 public class ServiceTests {

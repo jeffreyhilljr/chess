@@ -1,9 +1,13 @@
 package service;
 
 import dataaccess.*;
+import exception.exception.AlreadyTakenException;
+import exception.exception.BadRequestException;
+import exception.exception.ServiceException;
+import exception.exception.UnauthorizedException;
 import model.*;
 import org.mindrot.jbcrypt.BCrypt;
-import service.exception.*;
+
 import java.util.UUID;
 
 public class UserService {

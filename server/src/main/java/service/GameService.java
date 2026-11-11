@@ -2,8 +2,11 @@ package service;
 
 import chess.ChessGame;
 import dataaccess.*;
+import exception.exception.AlreadyTakenException;
+import exception.exception.BadRequestException;
+import exception.exception.ServiceException;
+import exception.exception.UnauthorizedException;
 import model.*;
-import service.exception.*;
 
 public class GameService {
     private final AuthDAO authDAO;

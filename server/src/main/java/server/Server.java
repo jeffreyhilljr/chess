@@ -4,7 +4,7 @@ import io.javalin.*;
 import dataaccess.*;
 import dataaccess.sql.*;
 import service.*;
-import service.exception.ServiceException;
+import exception.exception.ServiceException;
 
 public class Server {
 

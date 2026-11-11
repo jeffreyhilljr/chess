@@ -1,4 +1,4 @@
-package service.exception;
+package exception.exception;
 
 public class BadRequestException extends ServiceException {
     public BadRequestException() {

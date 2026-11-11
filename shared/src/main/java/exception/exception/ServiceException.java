@@ -1,4 +1,4 @@
-package service.exception;
+package exception.exception;
 
 public abstract class ServiceException extends Exception {
     private final int statusCode;
