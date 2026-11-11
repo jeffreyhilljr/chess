@@ -130,10 +130,13 @@ public class ChessClientREPL {
 
     private String joinGame(String[] params) throws ClientException {
         if (params.length != 2) {
-            return "Usage: join <ID> [WHITE|BLACK]"
+            return "Usage: join <ID> [WHITE|BLACK]";
         }
-        facade.joinGame(authToken, new JoinGameRequest(ChessGame.TeamColor.valueOf(params[1]), Integer.parseInt(params[0])));
-        return "Joined game " + params[0] + " as " + params[1];
+        if (params[1] == "white" || params[1] == "black") {
+            facade.joinGame(authToken, new JoinGameRequest(ChessGame.TeamColor.valueOf(params[1].toUpperCase()), Integer.parseInt(params[0])));
+            return "Joined game " + params[0] + " as " + params[1].toUpperCase();
+        }
+        return "Usage: join <ID> [WHITE|BLACK]";
     }
 
     private String listGames() throws ClientException {
