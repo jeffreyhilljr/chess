@@ -1,5 +1,7 @@
 package ui;
 
+import chess.ChessGame;
+
 import java.util.Objects;
 
 import static ui.EscapeSequences.*;
@@ -25,5 +27,9 @@ public class Format {
         String nullWhiteUser = whiteUser == null ? "---" : whiteUser;
         String nullBlackUser = blackUser == null ? "---" : blackUser;
         return String.format("%4s  %-10s  %-10s  %-10s", number + ".", name, nullWhiteUser, nullBlackUser);
+    }
+
+    public static String printBoard(ChessGame.TeamColor team, ChessGame chessGame) {
+        return SET_BG_COLOR_BLACK;
     }
 }

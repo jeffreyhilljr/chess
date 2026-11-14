@@ -10,6 +10,8 @@ public class ChessClientREPL {
     private enum State {
         SIGNED_OUT,
         SIGNED_IN,
+        PLAYING,
+        OBSERVING,
         QUIT
     }
 
@@ -17,6 +19,7 @@ public class ChessClientREPL {
     private final ServerFacade facade;
     private String authToken = null;
     private final List<Integer> gamesIDList = new ArrayList<>();
+    private Integer currentGame = null;
 
     public ChessClientREPL(ServerFacade facade) {
         this.facade = facade;
@@ -33,8 +36,12 @@ public class ChessClientREPL {
             String result;
             if (currentState == State.SIGNED_OUT) {
                 result = handlePreLogin(input);
-            } else {
+            } else if (currentState == State.SIGNED_IN) {
                 result = handlePostLogin(input);
+            } else if (currentState == State.PLAYING) {
+                result = handlePlaying(input);
+            } else {
+                result = handleObserving(input);
             }
             System.out.println(result);
         }
@@ -72,6 +79,7 @@ public class ChessClientREPL {
                 case "logout" -> logout();
                 case "create" -> creatGame(params);
                 case "join" -> joinGame(params);
+                case "observe" -> observeGame(params);
                 case "list" -> listGames();
                 case "quit" -> quit();
                 case "clear" -> clear();
@@ -88,8 +96,28 @@ public class ChessClientREPL {
         }
     }
 
+    private String handlePlaying(String input) {
+        String[] tokens = input.toLowerCase().split(" ");
+        String cmd = (tokens.length > 0) ? tokens[0] : "help";
+        return switch (cmd) {
+            case "back" -> back();
+            case "quit" -> quit();
+            default -> help();
+        };
+    }
+
+    private String handleObserving(String input) {
+        String[] tokens = input.toLowerCase().split(" ");
+        String cmd = (tokens.length > 0) ? tokens[0] : "help";
+        return switch (cmd) {
+            case "back" -> back();
+            case "quit" -> quit();
+            default -> help();
+        };
+    }
+
     private String quit() {
-        System.exit(0);
+        currentState = State.QUIT;
         return "Quitting...";
     }
 
@@ -141,11 +169,28 @@ public class ChessClientREPL {
         if (params.length != 2) {
             return "Usage: join <ID> [WHITE|BLACK]";
         }
+        if (Integer.parseInt(params[0]) < 1 || Integer.parseInt(params[0]) > gamesIDList.size()) {
+            return "Usage: join <ID> [WHITE|BLACK]";
+        }
         if (Objects.equals(params[1], "white") || Objects.equals(params[1], "black")) {
             facade.joinGame(authToken, new JoinGameRequest(ChessGame.TeamColor.valueOf(params[1].toUpperCase()), gamesIDList.get(Integer.parseInt(params[0]) - 1)));
+            currentGame = Integer.parseInt(params[0]);
+            currentState = State.PLAYING;
             return "Joined game " + params[0] + " as " + params[1].toUpperCase();
         }
         return "Usage: join <ID> [WHITE|BLACK]";
+    }
+
+    private String observeGame(String[] params) throws ClientException {
+        if (params.length != 1) {
+            return "Usage: observe <ID>";
+        }
+        if (Integer.parseInt(params[0]) < 1 || Integer.parseInt(params[0]) > gamesIDList.size()) {
+            return "Usage: observe <ID>";
+        }
+        currentState = State.OBSERVING;
+        currentGame = Integer.parseInt(params[0]);
+        return "Observing game " + params[0];
     }
 
     private String listGames() throws ClientException {
@@ -178,6 +223,12 @@ public class ChessClientREPL {
         return sb.toString();
     }
 
+    private String back() {
+        currentState = State.SIGNED_IN;
+        currentGame = null;
+        return "Welcome back";
+    }
+
     private String help() {
         if (currentState == State.SIGNED_OUT) {
             return String.join("\n",
@@ -186,14 +237,25 @@ public class ChessClientREPL {
                     helpLine("login <USERNAME> <PASSWORD>", "to play chess"),
                     helpLine("quit", "playing chess"),
                     helpLine("clear", "all data"));
+        } else if (currentState == State.SIGNED_IN) {
+            return String.join("\n",
+                    helpLine("help", "with possible commands"),
+                    helpLine("create <NAME>", "a game"),
+                    helpLine("join <ID> [WHITE|BLACK]", "a game"),
+                    helpLine("observe <ID>", "a game"),
+                    helpLine("list", "all games"),
+                    helpLine("logout", "when you are done"),
+                    helpLine("quit", "playing chess"),
+                    helpLine("clear", "all data"));
+        } else if (currentState == State.PLAYING) {
+            return String.join("\n",
+                    helpLine("back", "to menu"),
+                    helpLine("quit", "playing chess"));
+        } else {
+            return String.join("\n",
+                    helpLine("back", "to menu"),
+                    helpLine("quit", "playing chess"));
         }
-        return String.join("\n",
-                helpLine("help", "with possible commands"),
-                helpLine("create <NAME>", "a game"),
-                helpLine("join <ID> [WHITE|BLACK]", "a game"),
-                helpLine("observe <ID>", "a game"),
-                helpLine("logout", "when you are done"),
-                helpLine("quit", "playing chess"),
-                helpLine("clear", "all data"));
+
     }
 }
