@@ -1,10 +1,12 @@
 package client;
 
+import chess.ChessBoard;
 import chess.ChessGame;
 import exception.ClientException;
 import model.*;
 import java.util.*;
 import static ui.Format.*;
+import static ui.BoardRenderer.*;
 
 public class ChessClientREPL {
     private enum State {
@@ -20,6 +22,7 @@ public class ChessClientREPL {
     private String authToken = null;
     private final List<Integer> gamesIDList = new ArrayList<>();
     private Integer currentGame = null;
+    private ChessGame.TeamColor currentTeam = null;
 
     public ChessClientREPL(ServerFacade facade) {
         this.facade = facade;
@@ -175,8 +178,10 @@ public class ChessClientREPL {
         if (Objects.equals(params[1], "white") || Objects.equals(params[1], "black")) {
             facade.joinGame(authToken, new JoinGameRequest(ChessGame.TeamColor.valueOf(params[1].toUpperCase()), gamesIDList.get(Integer.parseInt(params[0]) - 1)));
             currentGame = Integer.parseInt(params[0]);
+            currentTeam = ChessGame.TeamColor.valueOf(params[1].toUpperCase());
             currentState = State.PLAYING;
-            return "Joined game " + params[0] + " as " + params[1].toUpperCase();
+            ChessGame chessGame = new ChessGame();
+            return "Joined game " + params[0] + " as " + params[1].toUpperCase() + "\n" + renderBoard(currentTeam, chessGame);
         }
         return "Usage: join <ID> [WHITE|BLACK]";
     }
@@ -226,6 +231,7 @@ public class ChessClientREPL {
     private String back() {
         currentState = State.SIGNED_IN;
         currentGame = null;
+        currentTeam = null;
         return "Welcome back";
     }
 
