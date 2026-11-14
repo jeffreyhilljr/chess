@@ -4,10 +4,7 @@ import chess.ChessGame;
 import exception.ClientException;
 import model.*;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
 
 public class ChessClientREPL {
     private enum State {
@@ -134,7 +131,7 @@ public class ChessClientREPL {
         if (params.length != 2) {
             return "Usage: join <ID> [WHITE|BLACK]";
         }
-        if (params[1] == "white" || params[1] == "black") {
+        if (Objects.equals(params[1], "white") || Objects.equals(params[1], "black")) {
             facade.joinGame(authToken, new JoinGameRequest(ChessGame.TeamColor.valueOf(params[1].toUpperCase()), Integer.parseInt(params[0])));
             return "Joined game " + params[0] + " as " + params[1].toUpperCase();
         }
