@@ -8,12 +8,12 @@ import static ui.Format.*;
 
 public class ChessClientREPL {
     private enum State {
-        SIGNEDOUT,
-        SIGNEDIN,
+        SIGNED_OUT,
+        SIGNED_IN,
         QUIT
     }
 
-    private State currentState = State.SIGNEDOUT;
+    private State currentState = State.SIGNED_OUT;
     private final ServerFacade facade;
     private String authToken = null;
     private final List<Integer> gamesIDList = new ArrayList<>();
@@ -28,9 +28,10 @@ public class ChessClientREPL {
         System.out.println(help());
 
         while (!currentState.equals(State.QUIT)) {
+            System.out.print(prompt(currentState.toString()));
             String input = scanner.nextLine();
             String result;
-            if (currentState == State.SIGNEDOUT) {
+            if (currentState == State.SIGNED_OUT) {
                 result = handlePreLogin(input);
             } else {
                 result = handlePostLogin(input);
@@ -53,10 +54,10 @@ public class ChessClientREPL {
             };
         } catch (ClientException ex) {
             return switch (ex.getStatusCode()) {
-                case 0   -> "Unable to connect to the server.";
-                case 400 -> "Missing or invalid input. Type help for usage.";
-                case 401 -> "Incorrect username or password.";
-                case 403 -> "That username is already taken.";
+                case 0   -> "Unable to connect to the server";
+                case 400 -> "Missing or invalid input - type help for usage";
+                case 401 -> "Incorrect username or password";
+                case 403 -> "That username is already taken";
                 default  -> "Error: " + ex.getMessage();
             };
         }
@@ -78,10 +79,10 @@ public class ChessClientREPL {
             };
         } catch (ClientException ex) {
             return switch (ex.getStatusCode()) {
-                case 0   -> "Unable to connect to the server.";
-                case 400 -> "Missing or invalid input. Type help for usage.";
-                case 401 -> "Incorrect username or password.";
-                case 403 -> "That username is already taken.";
+                case 0   -> "Unable to connect to the server";
+                case 400 -> "Missing or invalid input - type help for usage";
+                case 401 -> "Incorrect username or password";
+                case 403 -> "That username is already taken";
                 default  -> "Error: " + ex.getMessage();
             };
         }
@@ -94,7 +95,7 @@ public class ChessClientREPL {
 
     private String clear() throws ClientException {
         facade.clear();
-        currentState = State.SIGNEDOUT;
+        currentState = State.SIGNED_OUT;
         authToken = null;
         gamesIDList.clear();
         return "All data cleared";
@@ -106,7 +107,7 @@ public class ChessClientREPL {
         }
         var result = facade.register(new RegisterRequest(params[0], params[1], params[2]));
         authToken = result.authToken();
-        currentState = State.SIGNEDIN;
+        currentState = State.SIGNED_IN;
         return "Registered and logged in as " + result.username();
     }
 
@@ -116,13 +117,13 @@ public class ChessClientREPL {
         }
         var result = facade.login(new LoginRequest(params[0], params[1]));
         authToken = result.authToken();
-        currentState = State.SIGNEDIN;
+        currentState = State.SIGNED_IN;
         return "Logged in as " + result.username();
     }
 
     private String logout() throws ClientException {
         facade.logout(authToken);
-        currentState = State.SIGNEDOUT;
+        currentState = State.SIGNED_OUT;
         authToken = null;
         return "Logged out";
     }
@@ -141,7 +142,7 @@ public class ChessClientREPL {
             return "Usage: join <ID> [WHITE|BLACK]";
         }
         if (Objects.equals(params[1], "white") || Objects.equals(params[1], "black")) {
-            facade.joinGame(authToken, new JoinGameRequest(ChessGame.TeamColor.valueOf(params[1].toUpperCase()), gamesIDList.get(Integer.parseInt(params[0]))));
+            facade.joinGame(authToken, new JoinGameRequest(ChessGame.TeamColor.valueOf(params[1].toUpperCase()), gamesIDList.get(Integer.parseInt(params[0]) - 1)));
             return "Joined game " + params[0] + " as " + params[1].toUpperCase();
         }
         return "Usage: join <ID> [WHITE|BLACK]";
@@ -166,35 +167,33 @@ public class ChessClientREPL {
         }
 
         var sb = new StringBuilder();
-        for (Integer integer : gamesIDList) {
-            var game = byID.get(integer);
-            sb.append("   ").append(game.gameID()).append(": ")
-                    .append(game.gameName()).append(" ")
-                    .append("White - ").append(game.whiteUsername()).append(", ")
-                    .append("Black - ").append(game.blackUsername()).append("\n");
+        sb.append(listGamesHeader("#", "GameName", "WhiteUser", "BlackUser")).append("\n");
+        for (int i = 0; i < gamesIDList.size(); i++) {
+            var game = byID.get(gamesIDList.get(i));
+            sb.append(listGamesLine(String.valueOf(i + 1), game.gameName(), game.whiteUsername(), game.blackUsername()));
+            if (i + 1 < gamesIDList.size()) {
+                sb.append("\n");
+            }
         }
         return sb.toString();
     }
 
     private String help() {
-        if (currentState == State.SIGNEDOUT) {
-            return """
-                    - register <USERNAME> <PASSWORD> <EMAIL> - to create an account
-                    - login <USERNAME> <PASSWORD - to play chess
-                    - quit - playing chess
-                    - help - with possible commands
-                    - clear - all data
-                    """;
+        if (currentState == State.SIGNED_OUT) {
+            return String.join("\n",
+                    helpLine("help", "with possible commands"),
+                    helpLine("register <USERNAME> <PASSWORD> <EMAIL>", "to create an account"),
+                    helpLine("login <USERNAME> <PASSWORD>", "to play chess"),
+                    helpLine("quit", "playing chess"),
+                    helpLine("clear", "all data"));
         }
-        return """
-                - create <NAME> - a game
-                - list - games
-                - join <ID> [WHITE|BLACK] - a game
-                - observe <ID> - a game
-                - logout - when you are done
-                - quit - playing chess
-                - help - with possible commands
-                - clear - all data
-                """;
+        return String.join("\n",
+                helpLine("help", "with possible commands"),
+                helpLine("create <NAME>", "a game"),
+                helpLine("join <ID> [WHITE|BLACK]", "a game"),
+                helpLine("observe <ID>", "a game"),
+                helpLine("logout", "when you are done"),
+                helpLine("quit", "playing chess"),
+                helpLine("clear", "all data"));
     }
 }
