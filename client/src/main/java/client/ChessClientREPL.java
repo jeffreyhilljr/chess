@@ -90,6 +90,8 @@ public class ChessClientREPL {
 
     private String clear() throws ClientException {
         facade.clear();
+        currentState = State.SIGNEDOUT;
+        authToken = null;
         return "All data cleared";
     }
 
