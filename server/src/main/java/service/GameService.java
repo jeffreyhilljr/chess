@@ -81,11 +81,11 @@ public class GameService {
         }
 
         if (playerColor == ChessGame.TeamColor.WHITE) {
-            if (game.whiteUsername() != null) {
+            if (game.whiteUsername() != null && !game.whiteUsername().equals(authData.username())) {
                 throw new AlreadyTakenException();
             }
         } else if (playerColor == ChessGame.TeamColor.BLACK) {
-            if (game.blackUsername() != null) {
+            if (game.blackUsername() != null && !game.blackUsername().equals(authData.username())) {
                 throw new AlreadyTakenException();
             }
         } else {
