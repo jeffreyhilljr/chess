@@ -3,8 +3,8 @@ package client;
 import chess.ChessGame;
 import exception.ClientException;
 import model.*;
-
 import java.util.*;
+import static ui.Format.*;
 
 public class ChessClientREPL {
     private enum State {
@@ -23,8 +23,9 @@ public class ChessClientREPL {
     }
 
     public void run() {
-        System.out.println("Welcome to Chess. Type Help to get started.");
+        System.out.println(welcome("Welcome to Chess! Here are some helpful commands:"));
         Scanner scanner = new Scanner(System.in);
+        System.out.println(help());
 
         while (!currentState.equals(State.QUIT)) {
             String input = scanner.nextLine();
