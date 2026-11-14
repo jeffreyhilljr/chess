@@ -16,6 +16,7 @@ public class ChessClientREPL {
     private State currentState = State.SIGNEDOUT;
     private final ServerFacade facade;
     private String authToken = null;
+    private final List<Integer> gamesIDList = new ArrayList<>();
 
     public ChessClientREPL(ServerFacade facade) {
         this.facade = facade;
@@ -45,7 +46,7 @@ public class ChessClientREPL {
             return switch (cmd) {
                 case "register" -> register(params);
                 case "login" -> login(params);
-                case "quit" -> "quit";
+                case "quit" -> quit();
                 case "clear" -> clear();
                 default -> help();
             };
@@ -70,7 +71,7 @@ public class ChessClientREPL {
                 case "create" -> creatGame(params);
                 case "join" -> joinGame(params);
                 case "list" -> listGames();
-                case "quit" -> "quit";
+                case "quit" -> quit();
                 case "clear" -> clear();
                 default -> help();
             };
@@ -85,10 +86,16 @@ public class ChessClientREPL {
         }
     }
 
+    private String quit() {
+        System.exit(0);
+        return "Quitting...";
+    }
+
     private String clear() throws ClientException {
         facade.clear();
         currentState = State.SIGNEDOUT;
         authToken = null;
+        gamesIDList.clear();
         return "All data cleared";
     }
 
@@ -124,7 +131,8 @@ public class ChessClientREPL {
             return "Usage: create <NAME>";
         }
         var result = facade.createGame(authToken, new CreateGameRequest(params[0]));
-        return "Created game (ID: " + result.gameID() + ")";
+        gamesIDList.add(result.gameID());
+        return "Created game: " + params[0];
     }
 
     private String joinGame(String[] params) throws ClientException {
@@ -132,7 +140,7 @@ public class ChessClientREPL {
             return "Usage: join <ID> [WHITE|BLACK]";
         }
         if (Objects.equals(params[1], "white") || Objects.equals(params[1], "black")) {
-            facade.joinGame(authToken, new JoinGameRequest(ChessGame.TeamColor.valueOf(params[1].toUpperCase()), Integer.parseInt(params[0])));
+            facade.joinGame(authToken, new JoinGameRequest(ChessGame.TeamColor.valueOf(params[1].toUpperCase()), gamesIDList.get(Integer.parseInt(params[0]))));
             return "Joined game " + params[0] + " as " + params[1].toUpperCase();
         }
         return "Usage: join <ID> [WHITE|BLACK]";
@@ -144,14 +152,25 @@ public class ChessClientREPL {
         if (games.isEmpty()) {
             return "No games found";
         }
+
+        for (GameDataSummary game : games) {
+            if (!gamesIDList.contains(game.gameID())) {
+                gamesIDList.add(game.gameID());
+            }
+        }
+
+        Map<Integer, GameDataSummary> byID = new HashMap<>();
+        for (GameDataSummary game: games) {
+            byID.put(game.gameID(), game);
+        }
+
         var sb = new StringBuilder();
-        for (int i = 0; i < games.size(); i++) {
-            var game = games.get(i);
-            sb.append("   " + game.gameID() + ": ")
-                    .append(game.gameName() + " ")
-                    .append("White - " + game.whiteUsername() + ", ")
-                    .append("Black - " + game.blackUsername())
-                    .append("\n");
+        for (Integer integer : gamesIDList) {
+            var game = byID.get(integer);
+            sb.append("   ").append(game.gameID()).append(": ")
+                    .append(game.gameName()).append(" ")
+                    .append("White - ").append(game.whiteUsername()).append(", ")
+                    .append("Black - ").append(game.blackUsername()).append("\n");
         }
         return sb.toString();
     }
