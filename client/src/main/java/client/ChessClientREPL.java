@@ -172,16 +172,21 @@ public class ChessClientREPL {
         if (params.length != 2) {
             return "Usage: join <ID> [WHITE|BLACK]";
         }
-        if (Integer.parseInt(params[0]) < 1 || Integer.parseInt(params[0]) > gamesIDList.size()) {
+        try {
+            int num = Integer.parseInt(params[0]);
+            if (num < 1 || num > gamesIDList.size()) {
+                return "Usage: join <ID> [WHITE|BLACK]";
+            }
+            if (Objects.equals(params[1], "white") || Objects.equals(params[1], "black")) {
+                facade.joinGame(authToken, new JoinGameRequest(ChessGame.TeamColor.valueOf(params[1].toUpperCase()), gamesIDList.get(Integer.parseInt(params[0]) - 1)));
+                currentGame = Integer.parseInt(params[0]);
+                currentTeam = ChessGame.TeamColor.valueOf(params[1].toUpperCase());
+                currentState = State.PLAYING;
+                ChessGame chessGame = new ChessGame();
+                return "Joined game " + params[0] + " as " + params[1].toUpperCase() + "\n" + renderBoard(currentTeam, chessGame);
+            }
+        } catch (NumberFormatException ex) {
             return "Usage: join <ID> [WHITE|BLACK]";
-        }
-        if (Objects.equals(params[1], "white") || Objects.equals(params[1], "black")) {
-            facade.joinGame(authToken, new JoinGameRequest(ChessGame.TeamColor.valueOf(params[1].toUpperCase()), gamesIDList.get(Integer.parseInt(params[0]) - 1)));
-            currentGame = Integer.parseInt(params[0]);
-            currentTeam = ChessGame.TeamColor.valueOf(params[1].toUpperCase());
-            currentState = State.PLAYING;
-            ChessGame chessGame = new ChessGame();
-            return "Joined game " + params[0] + " as " + params[1].toUpperCase() + "\n" + renderBoard(currentTeam, chessGame);
         }
         return "Usage: join <ID> [WHITE|BLACK]";
     }
@@ -190,13 +195,18 @@ public class ChessClientREPL {
         if (params.length != 1) {
             return "Usage: observe <ID>";
         }
-        if (Integer.parseInt(params[0]) < 1 || Integer.parseInt(params[0]) > gamesIDList.size()) {
+        try {
+            int num = Integer.parseInt(params[0]);
+            if (num < 1 || num > gamesIDList.size()) {
+                return "Must select existing game - type list to see games";
+            }
+            currentState = State.OBSERVING;
+            currentGame = Integer.parseInt(params[0]);
+            ChessGame chessGame = new ChessGame();
+            return "Observing game " + params[0] + "\n" + renderBoard(ChessGame.TeamColor.WHITE, chessGame);
+        } catch (NumberFormatException ex) {
             return "Usage: observe <ID>";
         }
-        currentState = State.OBSERVING;
-        currentGame = Integer.parseInt(params[0]);
-        ChessGame chessGame = new ChessGame();
-        return "Observing game " + params[0] + "\n" + renderBoard(ChessGame.TeamColor.WHITE, chessGame);
     }
 
     private String listGames() throws ClientException {
