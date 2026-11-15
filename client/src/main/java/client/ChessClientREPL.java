@@ -178,7 +178,8 @@ public class ChessClientREPL {
                 return "Usage: join <ID> [WHITE|BLACK]";
             }
             if (Objects.equals(params[1], "white") || Objects.equals(params[1], "black")) {
-                facade.joinGame(authToken, new JoinGameRequest(ChessGame.TeamColor.valueOf(params[1].toUpperCase()), gamesIDList.get(Integer.parseInt(params[0]) - 1)));
+                facade.joinGame(authToken, new JoinGameRequest(ChessGame.TeamColor.valueOf(params[1].toUpperCase()),
+                        gamesIDList.get(Integer.parseInt(params[0]) - 1)));
                 currentGame = Integer.parseInt(params[0]);
                 currentTeam = ChessGame.TeamColor.valueOf(params[1].toUpperCase());
                 currentState = State.PLAYING;
