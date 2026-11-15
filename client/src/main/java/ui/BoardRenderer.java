@@ -13,9 +13,20 @@ public class BoardRenderer {
         var sb = new StringBuilder();
         int colorInt = 1;
 
-        sb.append("   \u2003a \u2003b \u2003c \u2003d \u2003e \u2003f \u2003g \u2003h \n");
+        if (currentTeam == ChessGame.TeamColor.WHITE) {
+            sb.append("   \u2003a \u2003b \u2003c \u2003d \u2003e \u2003f \u2003g \u2003h \n");
+        } else {
+            sb.append("   \u2003h \u2003g \u2003f \u2003e \u2003d \u2003c \u2003b \u2003a \n");
+        }
+
         for (int i = 0; i < 8; i ++) {
-            sb.append(" ").append(8 - i).append(" ");
+
+            if (currentTeam == ChessGame.TeamColor.WHITE) {
+                sb.append(" ").append(8 - i).append(" ");
+            } else {
+                sb.append(" ").append(i + 1).append(" ");
+            }
+
             for (int j = 0; j < 8; j ++) {
                 if (colorInt == 1) {
                     sb.append(SET_BG_COLOR_TAN);
@@ -24,14 +35,32 @@ public class BoardRenderer {
                     sb.append(SET_BG_COLOR_BROWN);
                     colorInt = 1;
                 }
-                sb.append(printPiece(chessGame.getBoard().getPiece(new ChessPosition(8 - i, j + 1))));
+
+                if (currentTeam == ChessGame.TeamColor.WHITE) {
+                    sb.append(printPiece(chessGame.getBoard().getPiece(new ChessPosition(8 - i, j + 1))));
+                } else {
+                    sb.append(printPiece(chessGame.getBoard().getPiece(new ChessPosition(i + 1, 8 - j))));
+                }
+
                 sb.append(RESET_BG_COLOR);
             }
-            sb.append(" ").append(8 - i).append(" \n");
+
+            if (currentTeam == ChessGame.TeamColor.WHITE) {
+                sb.append(" ").append(8 - i).append("\n");
+            } else {
+                sb.append(" ").append(i + 1).append("\n");
+            }
+
             colorInt = -1 * colorInt;
 
         }
-        sb.append("  \u2003a \u2003b \u2003c \u2003d \u2003e \u2003f \u2003g \u2003h");
+
+        if (currentTeam == ChessGame.TeamColor.WHITE) {
+            sb.append("   \u2003a \u2003b \u2003c \u2003d \u2003e \u2003f \u2003g \u2003h");
+        } else {
+            sb.append("   \u2003h \u2003g \u2003f \u2003e \u2003d \u2003c \u2003b \u2003a");
+        }
+
         return sb.toString();
     }
 
