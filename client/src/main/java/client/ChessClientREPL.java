@@ -195,7 +195,8 @@ public class ChessClientREPL {
         }
         currentState = State.OBSERVING;
         currentGame = Integer.parseInt(params[0]);
-        return "Observing game " + params[0];
+        ChessGame chessGame = new ChessGame();
+        return "Observing game " + params[0] + "\n" + renderBoard(ChessGame.TeamColor.WHITE, chessGame);
     }
 
     private String listGames() throws ClientException {
