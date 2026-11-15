@@ -63,13 +63,7 @@ public class ChessClientREPL {
                 default -> help();
             };
         } catch (ClientException ex) {
-            return switch (ex.getStatusCode()) {
-                case 0   -> "Unable to connect to the server";
-                case 400 -> "Missing or invalid input - type help for usage";
-                case 401 -> "Incorrect username or password";
-                case 403 -> "That username is already taken";
-                default  -> "Error: " + ex.getMessage();
-            };
+            return handleException(ex);
         }
     }
 
@@ -89,20 +83,25 @@ public class ChessClientREPL {
                 default -> help();
             };
         } catch (ClientException ex) {
-            return switch (ex.getStatusCode()) {
-                case 0   -> "Unable to connect to the server";
-                case 400 -> "Missing or invalid input - type help for usage";
-                case 401 -> "Incorrect username or password";
-                case 403 -> "That username is already taken";
-                default  -> "Error: " + ex.getMessage();
-            };
+            return handleException(ex);
         }
+    }
+
+    private String handleException(ClientException ex) {
+        return switch (ex.getStatusCode()) {
+            case 0   -> "Unable to connect to the server";
+            case 400 -> "Missing or invalid input - type help for usage";
+            case 401 -> "Incorrect username or password";
+            case 403 -> "That username is already taken";
+            default  -> "Error: " + ex.getMessage();
+        };
     }
 
     private String handlePlaying(String input) {
         String[] tokens = input.toLowerCase().split(" ");
         String cmd = (tokens.length > 0) ? tokens[0] : "help";
         return switch (cmd) {
+            case "move" -> makeMove();
             case "back" -> back();
             case "quit" -> quit();
             default -> help();
@@ -240,6 +239,10 @@ public class ChessClientREPL {
         return sb.toString();
     }
 
+    private String makeMove() {
+        return "This functionality will be added in the next phase";
+    }
+
     private String back() {
         currentState = State.SIGNED_IN;
         currentGame = null;
@@ -267,6 +270,7 @@ public class ChessClientREPL {
                     helpLine("clear", "all data"));
         } else if (currentState == State.PLAYING) {
             return String.join("\n",
+                    helpLine("move", "a chess piece"),
                     helpLine("back", "to menu"),
                     helpLine("quit", "playing chess"));
         } else {
