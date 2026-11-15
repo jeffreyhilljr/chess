@@ -47,6 +47,9 @@ public class EscapeSequences {
     public static final String SET_BG_COLOR_WHITE = SET_BG_COLOR + "15m";
     public static final String RESET_BG_COLOR = UNICODE_ESCAPE + "[49m";
 
+    public static final String SET_BG_COLOR_TAN = "\u001b[48;5;180m";
+    public static final String SET_BG_COLOR_BROWN = "\u001b[48;5;137m";
+
     public static final String WHITE_KING = " ♔ ";
     public static final String WHITE_QUEEN = " ♕ ";
     public static final String WHITE_BISHOP = " ♗ ";

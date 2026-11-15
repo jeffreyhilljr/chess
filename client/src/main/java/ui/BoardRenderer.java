@@ -18,10 +18,10 @@ public class BoardRenderer {
             sb.append(" ").append(8 - i).append(" ");
             for (int j = 0; j < 8; j ++) {
                 if (colorInt == 1) {
-                    sb.append(SET_BG_COLOR_WHITE);
+                    sb.append(SET_BG_COLOR_TAN);
                     colorInt = -1;
                 } else {
-                    sb.append(SET_BG_COLOR_BLACK);
+                    sb.append(SET_BG_COLOR_BROWN);
                     colorInt = 1;
                 }
                 sb.append(printPiece(chessGame.getBoard().getPiece(new ChessPosition(8 - i, j + 1))));
@@ -42,21 +42,21 @@ public class BoardRenderer {
 
         if (chessPiece.getTeamColor() == ChessGame.TeamColor.WHITE) {
             return switch (chessPiece.getPieceType()) {
-                case KING   -> WHITE_KING;
-                case QUEEN  -> WHITE_QUEEN;
-                case BISHOP -> WHITE_BISHOP;
-                case KNIGHT -> WHITE_KNIGHT;
-                case ROOK   -> WHITE_ROOK;
-                case PAWN   -> WHITE_PAWN;
+                case KING   -> SET_TEXT_COLOR_WHITE + BLACK_KING + RESET_TEXT_COLOR;
+                case QUEEN  -> SET_TEXT_COLOR_WHITE + BLACK_QUEEN + RESET_TEXT_COLOR;
+                case BISHOP -> SET_TEXT_COLOR_WHITE + BLACK_BISHOP + RESET_TEXT_COLOR;
+                case KNIGHT -> SET_TEXT_COLOR_WHITE + BLACK_KNIGHT + RESET_TEXT_COLOR;
+                case ROOK   -> SET_TEXT_COLOR_WHITE + BLACK_ROOK + RESET_TEXT_COLOR;
+                case PAWN   -> SET_TEXT_COLOR_WHITE + BLACK_PAWN + RESET_TEXT_COLOR;
             };
         } else {
             return switch (chessPiece.getPieceType()) {
-                case KING   -> BLACK_KING;
-                case QUEEN  -> BLACK_QUEEN;
-                case BISHOP -> BLACK_BISHOP;
-                case KNIGHT -> BLACK_KNIGHT;
-                case ROOK   -> BLACK_ROOK;
-                case PAWN   -> BLACK_PAWN;
+                case KING   -> SET_TEXT_COLOR_BLACK + BLACK_KING + RESET_TEXT_COLOR;
+                case QUEEN  -> SET_TEXT_COLOR_BLACK + BLACK_QUEEN + RESET_TEXT_COLOR;
+                case BISHOP -> SET_TEXT_COLOR_BLACK + BLACK_BISHOP + RESET_TEXT_COLOR;
+                case KNIGHT -> SET_TEXT_COLOR_BLACK + BLACK_KNIGHT + RESET_TEXT_COLOR;
+                case ROOK   -> SET_TEXT_COLOR_BLACK + BLACK_ROOK + RESET_TEXT_COLOR;
+                case PAWN   -> SET_TEXT_COLOR_BLACK + BLACK_PAWN + RESET_TEXT_COLOR;
             };
         }
     }
