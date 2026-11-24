@@ -100,9 +100,13 @@ public class ChessClientREPL {
     private String handlePlaying(String input) {
         String[] tokens = input.toLowerCase().split(" ");
         String cmd = (tokens.length > 0) ? tokens[0] : "help";
+        String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
         return switch (cmd) {
-            case "move" -> makeMove();
-            case "back" -> back();
+            case "redraw" -> redrawBoard();
+            case "move" -> makeMove(params);
+            case "leave" -> leave();
+            case "resign" -> resign();
+            case "highlight" -> highlightLegalMoves(params);
             case "quit" -> quit();
             default -> help();
         };
@@ -111,8 +115,11 @@ public class ChessClientREPL {
     private String handleObserving(String input) {
         String[] tokens = input.toLowerCase().split(" ");
         String cmd = (tokens.length > 0) ? tokens[0] : "help";
+        String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
         return switch (cmd) {
-            case "back" -> back();
+            case "redraw" -> redrawBoard();
+            case "leave" -> leave();
+            case "highlight" -> highlightLegalMoves(params);
             case "quit" -> quit();
             default -> help();
         };
@@ -239,15 +246,28 @@ public class ChessClientREPL {
         return sb.toString();
     }
 
-    private String makeMove() {
-        return "This functionality will be added in the next phase";
+    private String redrawBoard() {
+        return "Add code here";
     }
 
-    private String back() {
+    private String makeMove(String[] params) {
+        return "Add code here";
+    }
+
+    private String leave() {
         currentState = State.SIGNED_IN;
         currentGame = null;
         currentTeam = null;
         return "Welcome back";
+        // Add code to actually remove from game
+    }
+
+    private String resign() {
+        return "Add code here";
+    }
+
+    private String highlightLegalMoves(String[] params) {
+        return "Add code here";
     }
 
     private String help() {
