@@ -28,15 +28,16 @@ public class ConnectionManager {
     }
 
     public void sendToOne(Session session, ServerMessage message) {
-        if (!session.isOpen()) {
-            return;
-        }
-
         String msg = message.toJson();
-        try {
-            session.getRemote().sendString(msg);
-        } catch (IOException ex) {
-            remove(session);
+        synchronized (session) {
+            if (!session.isOpen()) {
+                return;
+            }
+            try {
+                session.getRemote().sendString(msg);
+            } catch (IOException ex) {
+                remove(session);
+            }
         }
     }
 
@@ -51,13 +52,15 @@ public class ConnectionManager {
             if (session.equals(excludeSession)) {
                 continue;
             }
-            if (!session.isOpen()) {
-                continue;
-            }
-            try {
-                session.getRemote().sendString(msg);
-            } catch (IOException ex) {
-                remove(gameID, session);
+            synchronized (session) {
+                if (!session.isOpen()) {
+                    continue;
+                }
+                try {
+                    session.getRemote().sendString(msg);
+                } catch (IOException ex) {
+                    remove(gameID, session);
+                }
             }
         }
     }
