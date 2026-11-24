@@ -3,6 +3,7 @@ package server;
 import io.javalin.*;
 import dataaccess.*;
 import dataaccess.sql.*;
+import server.websocket.WebSocketHandler;
 import service.*;
 import exception.ServiceException;
 
@@ -28,6 +29,7 @@ public class Server {
         UserService userService = new UserService(authDAO, userDAO);
 
         ServerHandler serverHandler = new ServerHandler(clearService, gameService, userService);
+        WebSocketHandler webSocketHandler = new WebSocketHandler();
 
         javalin = Javalin.create(config -> config.staticFiles.add("web"))
                 .delete("/db", serverHandler::clear)
@@ -39,7 +41,12 @@ public class Server {
                 .put("/game", serverHandler::joinGame)
                 .exception(DataAccessException.class, serverHandler::handleDataAccessException)
                 .exception(ServiceException.class, serverHandler::handleServiceException)
-                .exception(Exception.class, serverHandler::handleException);
+                .exception(Exception.class, serverHandler::handleException)
+                .ws("/ws", ws -> {
+                    ws.onConnect(webSocketHandler);
+                    ws.onMessage(webSocketHandler);
+                    ws.onClose(webSocketHandler);
+                });
     }
 
     public int run(int desiredPort) {
