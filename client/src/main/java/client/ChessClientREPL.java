@@ -270,12 +270,19 @@ public class ChessClientREPL {
                     helpLine("clear", "all data"));
         } else if (currentState == State.PLAYING) {
             return String.join("\n",
-                    helpLine("move", "a chess piece"),
-                    helpLine("back", "to menu"),
+                    helpLine("help", "with possible commands"),
+                    helpLine("redraw", "chess board"),
+                    helpLine("move <CURRENT_LOCATION> <MOVE_LOCATION>", "a chess piece"),
+                    helpLine("leave", "the game"),
+                    helpLine("resign", "from the game"),
+                    helpLine("highlight <PIECE_LOCATION>", "legal moves"),
                     helpLine("quit", "playing chess"));
         } else {
             return String.join("\n",
-                    helpLine("back", "to menu"),
+                    helpLine("help", "with possible commands"),
+                    helpLine("redraw", "chess board"),
+                    helpLine("leave", "the game"),
+                    helpLine("highlight <PIECE_LOCATION>", "legal moves"),
                     helpLine("quit", "playing chess"));
         }
 
