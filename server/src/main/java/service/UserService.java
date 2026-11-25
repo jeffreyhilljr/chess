@@ -45,6 +45,9 @@ public class UserService {
         return new RegisterResult(username, auth.authToken());
     }
 
+    public AuthData getUsernameByAuth(String authToken) throws DataAccessException {
+        return authDAO.getAuth(authToken);
+    }
 
     public LoginResult login(LoginRequest loginRequest) throws DataAccessException, ServiceException {
         if (loginRequest == null) {
