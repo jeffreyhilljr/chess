@@ -1,14 +1,21 @@
 package client;
 
-import chess.ChessBoard;
 import chess.ChessGame;
+import client.websocket.ServerMessageObserver;
+import client.websocket.WebSocketFacade;
 import exception.ClientException;
 import model.*;
+import websocket.messages.ErrorMessage;
+import websocket.messages.LoadGameMessage;
+import websocket.messages.NotificationMessage;
+import websocket.messages.ServerMessage;
+
 import java.util.*;
 import static ui.Format.*;
 import static ui.BoardRenderer.*;
 
-public class ChessClientREPL {
+public class ChessClientREPL implements ServerMessageObserver {
+
     private enum State {
         SIGNED_OUT,
         SIGNED_IN,
@@ -19,9 +26,11 @@ public class ChessClientREPL {
 
     private State currentState = State.SIGNED_OUT;
     private final ServerFacade facade;
+    private WebSocketFacade ws;
     private String authToken = null;
     private final List<Integer> gamesIDList = new ArrayList<>();
-    private Integer currentGame = null;
+    private Integer currentGameInternalID = null;
+    private ChessGame currentGame = null;
     private ChessGame.TeamColor currentTeam = null;
 
     public ChessClientREPL(ServerFacade facade) {
@@ -186,11 +195,13 @@ public class ChessClientREPL {
             if (Objects.equals(params[1], "white") || Objects.equals(params[1], "black")) {
                 facade.joinGame(authToken, new JoinGameRequest(ChessGame.TeamColor.valueOf(params[1].toUpperCase()),
                         gamesIDList.get(Integer.parseInt(params[0]) - 1)));
-                currentGame = Integer.parseInt(params[0]);
+                currentGameInternalID = Integer.parseInt(params[0]);
                 currentTeam = ChessGame.TeamColor.valueOf(params[1].toUpperCase());
                 currentState = State.PLAYING;
-                ChessGame chessGame = new ChessGame();
-                return "Joined game " + params[0] + " as " + params[1].toUpperCase() + "\n" + renderBoard(currentTeam, chessGame);
+                ws = new WebSocketFacade(facade.getServerUrl(), this);
+                ws.connect(authToken, gamesIDList.get(Integer.parseInt(params[0]) - 1));
+
+                return "Joined game " + params[0] + " as " + params[1].toUpperCase() + "\n";
             }
         } catch (NumberFormatException ex) {
             return "Usage: join <ID> [WHITE|BLACK]";
@@ -208,7 +219,7 @@ public class ChessClientREPL {
                 return "Must select existing game - type list to see games";
             }
             currentState = State.OBSERVING;
-            currentGame = Integer.parseInt(params[0]);
+            currentGameInternalID = Integer.parseInt(params[0]);
             ChessGame chessGame = new ChessGame();
             return "Observing game " + params[0] + "\n" + renderBoard(ChessGame.TeamColor.WHITE, chessGame);
         } catch (NumberFormatException ex) {
@@ -256,7 +267,7 @@ public class ChessClientREPL {
 
     private String leave() {
         currentState = State.SIGNED_IN;
-        currentGame = null;
+        currentGameInternalID = null;
         currentTeam = null;
         return "Welcome back";
         // Add code to actually remove from game
@@ -306,5 +317,17 @@ public class ChessClientREPL {
                     helpLine("quit", "playing chess"));
         }
 
+    }
+
+    @Override
+    public void notify(ServerMessage message) {
+        switch (message.getServerMessageType()) {
+            case LOAD_GAME -> {
+                currentGame = ((LoadGameMessage) message).getGame();
+                System.out.print(renderBoard(currentTeam, currentGame));
+            }
+            case NOTIFICATION -> System.out.print(((NotificationMessage) message).getMessage());
+            case ERROR -> System.out.print(((ErrorMessage) message).getErrorMessage());
+        }
     }
 }

@@ -17,6 +17,10 @@ public class ServerFacade {
         serverUrl = "http://localhost:" + port;
     }
 
+    public String getServerUrl() {
+        return serverUrl;
+    }
+
     public void clear() throws ClientException {
         var request = buildRequest("DELETE", "/db", null, null);
         var response = sendRequest(request);
