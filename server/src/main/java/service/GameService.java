@@ -17,6 +17,20 @@ public class GameService {
         this.gameDAO = gameDAO;
     }
 
+    public GetGameResult getGame(int gameID, String authToken) throws DataAccessException, ServiceException {
+        if (authToken == null) {
+            throw new UnauthorizedException();
+        }
+
+        AuthData authData = authDAO.getAuth(authToken);
+
+        if (authData == null) {
+            throw new UnauthorizedException();
+        }
+
+        return new GetGameResult(gameDAO.getGame(gameID));
+    }
+
     public ListGamesResult listGames(String authToken) throws DataAccessException, ServiceException {
         if (authToken == null) {
             throw new UnauthorizedException();
