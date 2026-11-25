@@ -5,6 +5,7 @@ import client.websocket.ServerMessageObserver;
 import client.websocket.WebSocketFacade;
 import exception.ClientException;
 import model.*;
+import ui.EscapeSequences;
 import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
@@ -107,31 +108,39 @@ public class ChessClientREPL implements ServerMessageObserver {
     }
 
     private String handlePlaying(String input) {
-        String[] tokens = input.toLowerCase().split(" ");
-        String cmd = (tokens.length > 0) ? tokens[0] : "help";
-        String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
-        return switch (cmd) {
-            case "redraw" -> redrawBoard();
-            case "move" -> makeMove(params);
-            case "leave" -> leave();
-            case "resign" -> resign();
-            case "highlight" -> highlightLegalMoves(params);
-            case "quit" -> quit();
-            default -> help();
-        };
+        try {
+            String[] tokens = input.toLowerCase().split(" ");
+            String cmd = (tokens.length > 0) ? tokens[0] : "help";
+            String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
+            return switch (cmd) {
+                case "redraw" -> redrawBoard();
+                case "move" -> makeMove(params);
+                case "leave" -> leaveGame();
+                case "resign" -> resign();
+                case "highlight" -> highlightLegalMoves(params);
+                case "quit" -> quit();
+                default -> help();
+            };
+        } catch (ClientException ex) {
+            return handleException(ex);
+        }
     }
 
     private String handleObserving(String input) {
-        String[] tokens = input.toLowerCase().split(" ");
-        String cmd = (tokens.length > 0) ? tokens[0] : "help";
-        String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
-        return switch (cmd) {
-            case "redraw" -> redrawBoard();
-            case "leave" -> leave();
-            case "highlight" -> highlightLegalMoves(params);
-            case "quit" -> quit();
-            default -> help();
-        };
+        try {
+            String[] tokens = input.toLowerCase().split(" ");
+            String cmd = (tokens.length > 0) ? tokens[0] : "help";
+            String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
+            return switch (cmd) {
+                case "redraw" -> redrawBoard();
+                case "leave" -> leaveGame();
+                case "highlight" -> highlightLegalMoves(params);
+                case "quit" -> quit();
+                default -> help();
+            };
+        } catch (ClientException ex) {
+            return handleException(ex);
+        }
     }
 
     private String quit() {
@@ -201,7 +210,7 @@ public class ChessClientREPL implements ServerMessageObserver {
                 ws = new WebSocketFacade(facade.getServerUrl(), this);
                 ws.connect(authToken, gamesIDList.get(Integer.parseInt(params[0]) - 1));
 
-                return "Joined game " + params[0] + " as " + params[1].toUpperCase() + "\n";
+                return "Joined game " + params[0] + " as " + params[1].toUpperCase();
             }
         } catch (NumberFormatException ex) {
             return "Usage: join <ID> [WHITE|BLACK]";
@@ -265,10 +274,15 @@ public class ChessClientREPL implements ServerMessageObserver {
         return "Add code here";
     }
 
-    private String leave() {
+    private String leaveGame() throws ClientException {
+        ws.leave(authToken, gamesIDList.get(currentGameInternalID - 1));
+        ws.close();
+        ws = null;
+
         currentState = State.SIGNED_IN;
         currentGameInternalID = null;
         currentTeam = null;
+
         return "Welcome back";
         // Add code to actually remove from game
     }
@@ -321,6 +335,7 @@ public class ChessClientREPL implements ServerMessageObserver {
 
     @Override
     public void notify(ServerMessage message) {
+        System.out.print("\r" + EscapeSequences.ERASE_LINE);
         switch (message.getServerMessageType()) {
             case LOAD_GAME -> {
                 currentGame = ((LoadGameMessage) message).getGame();
@@ -329,5 +344,6 @@ public class ChessClientREPL implements ServerMessageObserver {
             case NOTIFICATION -> System.out.print(((NotificationMessage) message).getMessage());
             case ERROR -> System.out.print(((ErrorMessage) message).getErrorMessage());
         }
+        System.out.print("\n" + prompt(currentState.toString()));
     }
 }

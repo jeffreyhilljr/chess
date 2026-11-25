@@ -4,8 +4,12 @@ import com.google.gson.Gson;
 import exception.ClientException;
 import jakarta.websocket.*;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ErrorMessage;
+import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
+import websocket.messages.ServerMessage;
 
+import java.io.IOException;
 import java.net.URI;
 
 public class WebSocketFacade extends Endpoint {
@@ -22,8 +26,13 @@ public class WebSocketFacade extends Endpoint {
             this.session = container.connectToServer(this, socketURI);
 
             this.session.addMessageHandler(String.class, message -> {
-                NotificationMessage notificationMessage = gson.fromJson(message, NotificationMessage.class);
-                serverMessageObserver.notify(notificationMessage);
+                ServerMessage base = gson.fromJson(message, ServerMessage.class);
+                ServerMessage parsed = switch (base.getServerMessageType()) {
+                    case LOAD_GAME    -> gson.fromJson(message, LoadGameMessage.class);
+                    case NOTIFICATION -> gson.fromJson(message, NotificationMessage.class);
+                    case ERROR        -> gson.fromJson(message, ErrorMessage.class);
+                };
+                serverMessageObserver.notify(parsed);
             });
         } catch (Exception ex) {
             throw new ClientException(0, ex.getMessage());
@@ -36,6 +45,16 @@ public class WebSocketFacade extends Endpoint {
 
     public void connect(String authToken, int gameID) throws ClientException {
         send(new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID));
+    }
+
+    public void leave(String authToken, int gameID) throws ClientException {
+        send(new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID));
+    }
+
+    public void close() {
+        try {
+            session.close();
+        } catch (IOException ignored) {}
     }
 
     public void send(Object command) throws ClientException {
