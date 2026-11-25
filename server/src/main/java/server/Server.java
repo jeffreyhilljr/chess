@@ -3,6 +3,7 @@ package server;
 import io.javalin.*;
 import dataaccess.*;
 import dataaccess.sql.*;
+import server.websocket.ConnectionManager;
 import server.websocket.WebSocketHandler;
 import service.*;
 import exception.ServiceException;
@@ -29,7 +30,8 @@ public class Server {
         UserService userService = new UserService(authDAO, userDAO);
 
         ServerHandler serverHandler = new ServerHandler(clearService, gameService, userService);
-        WebSocketHandler webSocketHandler = new WebSocketHandler();
+        ConnectionManager connections = new ConnectionManager();
+        WebSocketHandler webSocketHandler = new WebSocketHandler(connections);
 
         javalin = Javalin.create(config -> config.staticFiles.add("web"))
                 .delete("/db", serverHandler::clear)
