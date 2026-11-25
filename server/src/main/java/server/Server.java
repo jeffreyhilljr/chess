@@ -31,7 +31,7 @@ public class Server {
 
         ServerHandler serverHandler = new ServerHandler(clearService, gameService, userService);
         ConnectionManager connections = new ConnectionManager();
-        WebSocketHandler webSocketHandler = new WebSocketHandler(connections);
+        WebSocketHandler webSocketHandler = new WebSocketHandler(connections, gameService, userService);
 
         javalin = Javalin.create(config -> config.staticFiles.add("web"))
                 .delete("/db", serverHandler::clear)

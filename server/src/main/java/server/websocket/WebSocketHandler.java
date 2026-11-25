@@ -1,19 +1,34 @@
 package server.websocket;
 
+import chess.ChessGame;
 import chess.ChessMove;
 import com.google.gson.Gson;
+import dataaccess.DataAccessException;
+import exception.ServiceException;
 import io.javalin.websocket.*;
+import model.AuthData;
+import model.GameData;
+import model.PlayerInfo;
 import org.jetbrains.annotations.NotNull;
 import org.eclipse.jetty.websocket.api.Session;
+import service.GameService;
+import service.UserService;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
+import websocket.messages.LoadGameMessage;
+import websocket.messages.NotificationMessage;
+import java.util.Objects;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
     private final ConnectionManager connections;
+    private final GameService gameService;
+    private final UserService userService;
 
-    public WebSocketHandler(ConnectionManager connections) {
+    public WebSocketHandler(ConnectionManager connections, GameService gameService, UserService userService) {
         this.connections = connections;
+        this.gameService = gameService;
+        this.userService = userService;
     }
 
     @Override
@@ -43,9 +58,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         leave(ctx.session);
     }
 
-    public void connect(UserGameCommand command, Session session) {
+    public void connect(UserGameCommand command, Session session) throws ServiceException, DataAccessException {
+        PlayerInfo context = getContext(command.getAuthToken(), command.getGameID());
         connections.add(command.getGameID(), session);
-        var message = String.format("%s joined game as %s", "test", "test");
+        connections.sendToOne(session, new LoadGameMessage(context.game()));
+        connections.broadcast(command.getGameID(), session, new NotificationMessage(context.username() + " joined as " + context.role()));
     }
 
     public void makeMove(ChessMove move, Session session) {
@@ -60,7 +77,17 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         //add code here
     }
 
-    private void getContext(String authToken, int gameID) {
-        //add code here
+    private PlayerInfo getContext(String authToken, int gameID) throws ServiceException, DataAccessException {
+        GameData game = gameService.getGame(gameID, authToken);
+        AuthData auth = userService.getUsernameByAuth(authToken);
+        PlayerInfo.Role role;
+        if (Objects.equals(game.whiteUsername(), auth.username())) {
+            role = PlayerInfo.Role.WHITE;
+        } else if (Objects.equals(game.blackUsername(), auth.username())) {
+            role = PlayerInfo.Role.BLACK;
+        } else {
+            role = PlayerInfo.Role.OBSERVER;
+        }
+        return new PlayerInfo(auth.username(), game.chessGame(), role);
     }
 }
