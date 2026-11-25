@@ -15,6 +15,7 @@ import service.GameService;
 import service.UserService;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
 import java.util.Objects;
@@ -39,16 +40,20 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     @Override
     public void handleMessage(@NotNull WsMessageContext ctx) throws Exception {
-        Gson gson = new Gson();
-        UserGameCommand command = gson.fromJson(ctx.message(), UserGameCommand.class);
-        switch (command.getCommandType()) {
-            case CONNECT -> connect(command, ctx.session);
-            case MAKE_MOVE -> {
-                MakeMoveCommand moveCommand = gson.fromJson(ctx.message(), MakeMoveCommand.class);
-                makeMove(moveCommand.getMove(), ctx.session);
+        try {
+            Gson gson = new Gson();
+            UserGameCommand command = gson.fromJson(ctx.message(), UserGameCommand.class);
+            switch (command.getCommandType()) {
+                case CONNECT -> connect(command, ctx.session);
+                case MAKE_MOVE -> {
+                    MakeMoveCommand moveCommand = gson.fromJson(ctx.message(), MakeMoveCommand.class);
+                    makeMove(moveCommand.getMove(), ctx.session);
+                }
+                case LEAVE -> leave(ctx.session);
+                case RESIGN -> resign(ctx.session);
             }
-            case LEAVE -> leave(ctx.session);
-            case RESIGN -> resign(ctx.session);
+        } catch (Exception ex) {
+            connections.sendToOne(ctx.session, new ErrorMessage("Error: " + ex.getMessage()));
         }
     }
 
