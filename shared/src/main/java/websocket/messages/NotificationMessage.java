@@ -6,7 +6,7 @@ public class NotificationMessage extends ServerMessage {
     private final String message;
 
     public NotificationMessage(String message) {
-        super(ServerMessage.ServerMessageType.ERROR);
+        super(ServerMessageType.NOTIFICATION);
         this.message = message;
     }
 
