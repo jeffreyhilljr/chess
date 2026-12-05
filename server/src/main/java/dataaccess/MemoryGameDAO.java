@@ -62,6 +62,18 @@ public class MemoryGameDAO implements GameDAO {
     }
 
     @Override
+    public void updateGameState(int gameID, ChessGame chessGame) throws DataAccessException {
+        GameData game = getGame(gameID);
+
+        if (game == null) {
+            throw new DataAccessException("Game doesn't exist");
+        }
+
+        GameData newGame = new GameData(gameID, game.whiteUsername(), game.blackUsername(), game.gameName(), chessGame);
+        games.put(gameID, newGame);
+    }
+
+    @Override
     public void clearGameData() {
         games.clear();
         nextID = 1;

@@ -112,6 +112,22 @@ public class SQLGameDAO implements GameDAO {
     }
 
     @Override
+    public void updateGameState(int gameID, ChessGame game) throws DataAccessException {
+        String sql = "UPDATE game SET game = ? WHERE id = ?";
+
+        try (var conn = DatabaseManager.getConnection();
+             var ps = conn.prepareStatement(sql)) {
+            ps.setString(1, gson.toJson(game));
+            ps.setInt(2, gameID);
+            if (ps.executeUpdate() == 0) {
+                throw new DataAccessException("Game doesn't exist");
+            }
+        } catch (SQLException ex) {
+            throw new DataAccessException("unable to update game", ex);
+        }
+    }
+
+    @Override
     public void clearGameData() throws DataAccessException {
         String sql = "TRUNCATE game";
         try (var conn = DatabaseManager.getConnection();
