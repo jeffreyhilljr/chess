@@ -14,16 +14,26 @@ public class ChessGame {
 
     private ChessBoard board;
     private TeamColor teamTurn;
+    private boolean gameOver;
 
     public ChessGame() {
         board = new ChessBoard();
         board.resetBoard();
         teamTurn = TeamColor.WHITE;
+        gameOver = false;
     }
 
     public ChessGame(ChessGame other) {
         this.board = new ChessBoard(other.board);
         this.teamTurn = other.teamTurn;
+    }
+
+    public boolean isGameOver() {
+        return gameOver;
+    }
+
+    public void setGameOverToTrue() {
+        gameOver = true;
     }
 
     /**
@@ -220,7 +230,7 @@ public class ChessGame {
 
     @Override
     public int hashCode() {
-        return Objects.hash(board, teamTurn);
+        return Objects.hash(board, teamTurn, gameOver);
     }
 
     @Override
@@ -228,7 +238,7 @@ public class ChessGame {
         if (!(obj instanceof ChessGame other)) {
             return false;
         } else {
-            return this.board.equals(other.board) && this.teamTurn == other.teamTurn;
+            return this.board.equals(other.board) && this.teamTurn == other.teamTurn && this.gameOver == other.gameOver;
         }
     }
 }
