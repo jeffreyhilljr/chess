@@ -2,6 +2,7 @@ package service;
 
 import chess.ChessGame;
 import chess.ChessMove;
+import chess.ChessPiece;
 import chess.InvalidMoveException;
 import dataaccess.*;
 import exception.AlreadyTakenException;
@@ -129,7 +130,8 @@ public class GameService {
             postMoveTeamColor = ChessGame.TeamColor.WHITE;
         }
 
-        ChessGame game = playerInfo.game();
+        GameData gameData = playerInfo.gameData();
+        ChessGame game = gameData.chessGame();
 
         if (game.isGameOver()) {
             throw new BadRequestException("Game is over");
@@ -146,22 +148,37 @@ public class GameService {
         }
 
         String status;
+        String postMoveUsername;
+
+        if (postMoveTeamColor == ChessGame.TeamColor.WHITE) {
+            if (gameData.whiteUsername() != null) {
+                postMoveUsername = gameData.whiteUsername();
+            } else {
+                postMoveUsername = "white";
+            }
+        } else {
+            if (gameData.blackUsername() != null) {
+                postMoveUsername = gameData.blackUsername();
+            } else {
+                postMoveUsername = "black";
+            }
+        }
 
         if (game.isInCheckmate(postMoveTeamColor)) {
             game.setGameOverToTrue();
-            status = "checkmate";
+            status = "Game over! " + postMoveUsername + " is in checkmate.";
         } else if (game.isInStalemate(postMoveTeamColor)) {
             game.setGameOverToTrue();
-            status = "stalemate";
+            status = "Game over! The game ended in a stalemate.";
         } else if (game.isInCheck(postMoveTeamColor)) {
-            status = "in check";
+            status = postMoveUsername + " is in check!";
         } else {
-            status = "";
+            status = null;
         }
 
         gameDAO.updateGameState(gameID, game);
 
-        return new MoveResult(game, move, status);
+        return new MoveResult(playerInfo.username(), game, move, status);
     }
 
     private PlayerInfo getPlayerInfo(String authToken, int gameID) throws DataAccessException, ServiceException {
@@ -181,8 +198,6 @@ public class GameService {
             throw new BadRequestException();
         }
 
-        ChessGame game = gameData.chessGame();
-
         String username = authData.username();
         PlayerInfo.Role role;
 
@@ -194,6 +209,6 @@ public class GameService {
             role = PlayerInfo.Role.OBSERVER;
         }
 
-        return new PlayerInfo(username, game, role);
+        return new PlayerInfo(username, gameData, role);
     }
 }

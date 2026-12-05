@@ -3,5 +3,5 @@ package model;
 import chess.ChessGame;
 import chess.ChessMove;
 
-public record MoveResult(ChessGame game, ChessMove move, String status) {
+public record MoveResult(String moveUsername, ChessGame game, ChessMove move, String status) {
 }
