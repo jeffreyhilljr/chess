@@ -5,18 +5,12 @@ import com.google.gson.Gson;
 import dataaccess.DataAccessException;
 import exception.ServiceException;
 import io.javalin.websocket.*;
-import model.AuthData;
-import model.GameData;
-import model.PlayerInfo;
+import model.*;
 import org.jetbrains.annotations.NotNull;
 import org.eclipse.jetty.websocket.api.Session;
-import service.GameService;
-import service.UserService;
-import websocket.commands.MakeMoveCommand;
-import websocket.commands.UserGameCommand;
-import websocket.messages.ErrorMessage;
-import websocket.messages.LoadGameMessage;
-import websocket.messages.NotificationMessage;
+import service.*;
+import websocket.commands.*;
+import websocket.messages.*;
 import java.util.Objects;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
@@ -46,7 +40,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 case CONNECT -> connect(command, ctx.session);
                 case MAKE_MOVE -> {
                     MakeMoveCommand moveCommand = gson.fromJson(ctx.message(), MakeMoveCommand.class);
-                    makeMove(moveCommand.getMove(), ctx.session);
+                    makeMove(moveCommand, ctx.session);
                 }
                 case LEAVE -> leave(ctx.session);
                 case RESIGN -> resign(ctx.session);
@@ -69,8 +63,17 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         connections.broadcast(command.getGameID(), session, new NotificationMessage(context.username() + " joined as " + context.role()));
     }
 
-    public void makeMove(ChessMove move, Session session) {
-        //add code here
+    public void makeMove(MakeMoveCommand makeMoveCommand, Session session) throws ServiceException, DataAccessException {
+        String authToken = makeMoveCommand.getAuthToken();
+        int gameID = makeMoveCommand.getGameID();
+        ChessMove move = makeMoveCommand.getMove();
+        MoveResult moveResult = gameService.makeMove(authToken, gameID, move);
+        connections.broadcast(gameID, null, new LoadGameMessage(moveResult.game()));
+        String moveMessage = moveResult.moveUsername() + " moved " + moveResult.move().getStartPosition() + " to " + moveResult.move().getEndPosition() + ".";
+        connections.broadcast(gameID, session, new NotificationMessage(moveMessage));
+        if (moveResult.status() != null) {
+            connections.broadcast(gameID, null, new NotificationMessage(moveResult.status()));
+        }
     }
 
     public void leave(Session session) {
