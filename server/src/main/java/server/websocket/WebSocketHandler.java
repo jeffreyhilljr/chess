@@ -1,6 +1,5 @@
 package server.websocket;
 
-import chess.ChessGame;
 import chess.ChessMove;
 import com.google.gson.Gson;
 import dataaccess.DataAccessException;
@@ -66,7 +65,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     public void connect(UserGameCommand command, Session session) throws ServiceException, DataAccessException {
         PlayerInfo context = getContext(command.getAuthToken(), command.getGameID());
         connections.add(command.getGameID(), session);
-        connections.sendToOne(session, new LoadGameMessage(context.game()));
+        connections.sendToOne(session, new LoadGameMessage(context.gameData().chessGame()));
         connections.broadcast(command.getGameID(), session, new NotificationMessage(context.username() + " joined as " + context.role()));
     }
 
@@ -93,6 +92,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         } else {
             role = PlayerInfo.Role.OBSERVER;
         }
-        return new PlayerInfo(auth.username(), game.chessGame(), role);
+        return new PlayerInfo(auth.username(), game, role);
     }
 }
