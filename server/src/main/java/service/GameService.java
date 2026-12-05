@@ -1,12 +1,16 @@
 package service;
 
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.InvalidMoveException;
 import dataaccess.*;
 import exception.AlreadyTakenException;
 import exception.BadRequestException;
 import exception.ServiceException;
 import exception.UnauthorizedException;
 import model.*;
+
+import java.util.Objects;
 
 public class GameService {
     private final AuthDAO authDAO;
@@ -107,5 +111,89 @@ public class GameService {
         }
 
         gameDAO.updateGame(gameID, authData.username(), playerColor);
+    }
+
+    public MoveResult makeMove(String authToken, int gameID, ChessMove move) throws DataAccessException, ServiceException {
+        PlayerInfo playerInfo = getPlayerInfo(authToken, gameID);
+
+        ChessGame.TeamColor moveTeamColor;
+        ChessGame.TeamColor postMoveTeamColor;
+
+        if (playerInfo.role() == PlayerInfo.Role.OBSERVER) {
+            throw new BadRequestException("Observers can not move a chess piece");
+        } else if (playerInfo.role() == PlayerInfo.Role.WHITE) {
+            moveTeamColor = ChessGame.TeamColor.WHITE;
+            postMoveTeamColor = ChessGame.TeamColor.BLACK;
+        } else {
+            moveTeamColor = ChessGame.TeamColor.BLACK;
+            postMoveTeamColor = ChessGame.TeamColor.WHITE;
+        }
+
+        ChessGame game = playerInfo.game();
+
+        if (game.isGameOver()) {
+            throw new BadRequestException("Game is over");
+        }
+
+        if (game.getTeamTurn() != moveTeamColor) {
+            throw new BadRequestException("Cannot move on your opponents turn");
+        }
+
+        try {
+            game.makeMove(move);
+        } catch (InvalidMoveException ex) {
+            throw new BadRequestException("That is not a valid move");
+        }
+
+        String status;
+
+        if (game.isInCheckmate(postMoveTeamColor)) {
+            game.setGameOverToTrue();
+            status = "checkmate";
+        } else if (game.isInStalemate(postMoveTeamColor)) {
+            game.setGameOverToTrue();
+            status = "stalemate";
+        } else if (game.isInCheck(postMoveTeamColor)) {
+            status = "in check";
+        } else {
+            status = "";
+        }
+
+        gameDAO.updateGameState(gameID, game);
+
+        return new MoveResult(game, move, status);
+    }
+
+    private PlayerInfo getPlayerInfo(String authToken, int gameID) throws DataAccessException, ServiceException {
+        if (authToken == null) {
+            throw new UnauthorizedException();
+        }
+
+        AuthData authData = authDAO.getAuth(authToken);
+
+        if (authData == null) {
+            throw new UnauthorizedException();
+        }
+
+        GameData gameData = gameDAO.getGame(gameID);
+
+        if (gameData == null) {
+            throw new BadRequestException();
+        }
+
+        ChessGame game = gameData.chessGame();
+
+        String username = authData.username();
+        PlayerInfo.Role role;
+
+        if (Objects.equals(gameData.whiteUsername(), username)) {
+            role = PlayerInfo.Role.WHITE;
+        } else if (Objects.equals(gameData.blackUsername(), username)) {
+            role = PlayerInfo.Role.BLACK;
+        } else {
+            role = PlayerInfo.Role.OBSERVER;
+        }
+
+        return new PlayerInfo(username, game, role);
     }
 }
