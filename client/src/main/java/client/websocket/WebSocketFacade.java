@@ -1,13 +1,11 @@
 package client.websocket;
 
+import chess.ChessMove;
 import com.google.gson.Gson;
 import exception.ClientException;
 import jakarta.websocket.*;
-import websocket.commands.UserGameCommand;
-import websocket.messages.ErrorMessage;
-import websocket.messages.LoadGameMessage;
-import websocket.messages.NotificationMessage;
-import websocket.messages.ServerMessage;
+import websocket.commands.*;
+import websocket.messages.*;
 
 import java.io.IOException;
 import java.net.URI;
@@ -51,13 +49,17 @@ public class WebSocketFacade extends Endpoint {
         send(new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID));
     }
 
+    public void makeMove(String authToken, int gameID, ChessMove move) throws ClientException {
+        send(new MakeMoveCommand(authToken, gameID, move));
+    }
+
     public void close() {
         try {
             session.close();
         } catch (IOException ignored) {}
     }
 
-    public void send(Object command) throws ClientException {
+    private void send(Object command) throws ClientException {
         try {
             session.getBasicRemote().sendText(gson.toJson(command));
         } catch (Exception ex) {
