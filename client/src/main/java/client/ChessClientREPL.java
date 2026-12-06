@@ -1,18 +1,12 @@
 package client;
 
-import chess.ChessGame;
-import chess.ChessMove;
-import chess.ChessPiece;
-import chess.ChessPosition;
+import chess.*;
 import client.websocket.ServerMessageObserver;
 import client.websocket.WebSocketFacade;
 import exception.ClientException;
 import model.*;
 import ui.EscapeSequences;
-import websocket.messages.ErrorMessage;
-import websocket.messages.LoadGameMessage;
-import websocket.messages.NotificationMessage;
-import websocket.messages.ServerMessage;
+import websocket.messages.*;
 
 import java.util.*;
 import static ui.Format.*;
@@ -274,7 +268,7 @@ public class ChessClientREPL implements ServerMessageObserver {
     }
 
     private String redrawBoard() {
-        return "Add code here";
+        return renderBoard(currentTeam, currentGame);
     }
 
     private String makeMove(String[] params) throws ClientException {
