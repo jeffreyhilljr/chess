@@ -1,6 +1,8 @@
 package client;
 
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.ChessPosition;
 import client.websocket.ServerMessageObserver;
 import client.websocket.WebSocketFacade;
 import exception.ClientException;
@@ -56,7 +58,9 @@ public class ChessClientREPL implements ServerMessageObserver {
             } else {
                 result = handleObserving(input);
             }
-            System.out.println(result);
+            if (result != null) {
+                System.out.println(result);
+            }
         }
     }
 
@@ -270,8 +274,41 @@ public class ChessClientREPL implements ServerMessageObserver {
         return "Add code here";
     }
 
-    private String makeMove(String[] params) {
-        return "Add code here";
+    private String makeMove(String[] params) throws ClientException {
+        if (params.length != 2) {
+            return "Usage: move <CURRENT_LOCATION> <MOVE_LOCATION>";
+        }
+
+        if (params[0].length() != 2 || params[1].length() != 2) {
+            return "Please type the column letter then the row number for each move location (ex: a1)";
+        }
+
+        if (!Character.isLetter(params[0].charAt(0)) || !Character.isLetter(params[1].charAt(0))) {
+            return "Please type the column letter then the row number for each move location (ex: a1)";
+        }
+
+        if (!Character.isDigit(params[0].charAt(1)) || !Character.isDigit(params[1].charAt(1))) {
+            return "Please type the column letter then the row number for each move location (ex: a1)";
+        }
+
+        if (params[0].charAt(0) > 'h' || params[1].charAt(0) > 'h') {
+            return "Please type a valid column letter and row number combination";
+        }
+
+        if (params[0].charAt(1) > '8' || params[0].charAt(1) < '1' || params[1].charAt(1) > '8' || params[1].charAt(1) < '1') {
+            return "Please type a valid column letter and row number combination";
+        }
+
+        int startColumn = params[0].charAt(0) - 'a' + 1;
+        int endColumn = params[1].charAt(0) - 'a' + 1;
+
+        int startRow = Integer.parseInt(params[0].substring(1));
+        int endRow = Integer.parseInt(params[1].substring(1));
+
+        ChessMove move = new ChessMove(new ChessPosition(startRow, startColumn), new ChessPosition(endRow, endColumn), null);
+        ws.makeMove(authToken, gamesIDList.get(currentGameInternalID - 1), move);
+
+        return null;
     }
 
     private String leaveGame() throws ClientException {
