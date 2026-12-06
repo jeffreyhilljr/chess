@@ -1,6 +1,7 @@
 package server.websocket;
 
 import chess.ChessMove;
+import chess.ChessPiece;
 import com.google.gson.Gson;
 import dataaccess.DataAccessException;
 import exception.ServiceException;
@@ -11,6 +12,8 @@ import org.eclipse.jetty.websocket.api.Session;
 import service.*;
 import websocket.commands.*;
 import websocket.messages.*;
+
+import java.util.Locale;
 import java.util.Objects;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
@@ -69,8 +72,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         ChessMove move = makeMoveCommand.getMove();
         MoveResult moveResult = gameService.makeMove(authToken, gameID, move);
         connections.broadcast(gameID, null, new LoadGameMessage(moveResult.game()));
-        String moveMessage = moveResult.moveUsername() + " moved " + moveResult.move().getStartPosition().toConsole()
-                + " to " + moveResult.move().getEndPosition().toConsole() + ".";
+        ChessPiece piece = moveResult.game().getBoard().getPiece(moveResult.move().getEndPosition());
+        String moveMessage = moveResult.moveUsername() + " moved " + piece.getPieceType().toString().toLowerCase()
+                + " " + moveResult.move().getStartPosition().toConsole() + " to " + moveResult.move().getEndPosition().toConsole();
         connections.broadcast(gameID, session, new NotificationMessage(moveMessage));
         if (moveResult.status() != null) {
             connections.broadcast(gameID, null, new NotificationMessage(moveResult.status()));
