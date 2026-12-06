@@ -114,6 +114,33 @@ public class GameService {
         gameDAO.updateGame(gameID, authData.username(), playerColor);
     }
 
+    public String leaveGame(String authToken, int gameID) throws DataAccessException, ServiceException {
+        if (authToken == null) {
+            throw new UnauthorizedException();
+        }
+
+        AuthData authData = authDAO.getAuth(authToken);
+
+        if (authData == null) {
+            throw new UnauthorizedException();
+        }
+
+        String username = authData.username();
+        GameData game = gameDAO.getGame(gameID);
+        ChessGame.TeamColor playerColor;
+
+        if (Objects.equals(game.whiteUsername(), username)) {
+            playerColor = ChessGame.TeamColor.WHITE;
+        } else if (Objects.equals(game.blackUsername(), username)) {
+            playerColor = ChessGame.TeamColor.BLACK;
+        } else {
+            throw new BadRequestException();
+        }
+
+        gameDAO.updateGame(gameID, null, playerColor);
+        return username;
+    }
+
     public MoveResult makeMove(String authToken, int gameID, ChessMove move) throws DataAccessException, ServiceException {
         PlayerInfo playerInfo = getPlayerInfo(authToken, gameID);
 

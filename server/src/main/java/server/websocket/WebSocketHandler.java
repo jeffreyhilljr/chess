@@ -45,7 +45,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     MakeMoveCommand moveCommand = gson.fromJson(ctx.message(), MakeMoveCommand.class);
                     makeMove(moveCommand, ctx.session);
                 }
-                case LEAVE -> leave(ctx.session);
+                case LEAVE -> leave(command, ctx.session);
                 case RESIGN -> resign(command, ctx.session);
             }
         } catch (Exception ex) {
@@ -56,7 +56,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     @Override
     public void handleClose(@NotNull WsCloseContext ctx) throws Exception {
         System.out.println("Websocket closed");
-        leave(ctx.session);
+        connections.remove(ctx.session);
     }
 
     public void connect(UserGameCommand command, Session session) throws ServiceException, DataAccessException {
@@ -83,8 +83,12 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
     }
 
-    public void leave(Session session) {
-        //add code here
+    public void leave(UserGameCommand userGameCommand, Session session) throws ServiceException, DataAccessException {
+        String authToken = userGameCommand.getAuthToken();
+        int gameID = userGameCommand.getGameID();
+        String username = gameService.leaveGame(authToken, gameID);
+        connections.broadcast(gameID, session, new NotificationMessage(username + " has left the game"));
+        connections.remove(gameID, session);
     }
 
     public void resign(UserGameCommand userGameCommand, Session session) throws ServiceException, DataAccessException {

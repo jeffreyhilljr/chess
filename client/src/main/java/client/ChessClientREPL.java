@@ -343,7 +343,6 @@ public class ChessClientREPL implements ServerMessageObserver {
         currentGame = null;
 
         return "Welcome back";
-        // Add code to actually remove from game
     }
 
     private String resign() throws ClientException {
