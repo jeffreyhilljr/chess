@@ -342,8 +342,17 @@ public class ChessClientREPL implements ServerMessageObserver {
     }
 
     private String resign() throws ClientException {
-        ws.resign(authToken, gamesIDList.get(currentGameInternalID - 1));
-        return null;
+        System.out.print("Are you sure? [y/n]: ");
+        String confirmation = scanner.nextLine().trim();
+
+        if (confirmation.equals("y")) {
+            ws.resign(authToken, gamesIDList.get(currentGameInternalID - 1));
+            return null;
+        } else if (confirmation.equals("n")){
+            return "You have not resigned from the game";
+        } else {
+            return "You must select one of the options [y/n]";
+        }
     }
 
     private String highlightLegalMoves(String[] params) {
