@@ -204,7 +204,7 @@ public class ChessClientREPL implements ServerMessageObserver {
         try {
             int num = Integer.parseInt(params[0]);
             if (num < 1 || num > gamesIDList.size()) {
-                return "Usage: join <ID> [WHITE|BLACK]";
+                return "Must select existing game - type list to see games";
             }
             if (Objects.equals(params[1], "white") || Objects.equals(params[1], "black")) {
                 facade.joinGame(authToken, new JoinGameRequest(ChessGame.TeamColor.valueOf(params[1].toUpperCase()),
@@ -234,8 +234,10 @@ public class ChessClientREPL implements ServerMessageObserver {
             }
             currentState = State.OBSERVING;
             currentGameInternalID = Integer.parseInt(params[0]);
-            ChessGame chessGame = new ChessGame();
-            return "Observing game " + params[0] + "\n" + renderBoard(ChessGame.TeamColor.WHITE, chessGame);
+            ws = new WebSocketFacade(facade.getServerUrl(), this);
+            ws.connect(authToken, gamesIDList.get(Integer.parseInt(params[0]) - 1));
+
+            return "Observing game " + params[0];
         } catch (NumberFormatException ex) {
             return "Usage: observe <ID>";
         }

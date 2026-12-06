@@ -134,7 +134,7 @@ public class GameService {
         } else if (Objects.equals(game.blackUsername(), username)) {
             playerColor = ChessGame.TeamColor.BLACK;
         } else {
-            throw new BadRequestException();
+            return username;
         }
 
         gameDAO.updateGame(gameID, null, playerColor);
