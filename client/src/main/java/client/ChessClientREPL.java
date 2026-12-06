@@ -340,13 +340,15 @@ public class ChessClientREPL implements ServerMessageObserver {
         currentState = State.SIGNED_IN;
         currentGameInternalID = null;
         currentTeam = null;
+        currentGame = null;
 
         return "Welcome back";
         // Add code to actually remove from game
     }
 
-    private String resign() {
-        return "Add code here";
+    private String resign() throws ClientException {
+        ws.resign(authToken, gamesIDList.get(currentGameInternalID - 1));
+        return null;
     }
 
     private String highlightLegalMoves(String[] params) {

@@ -46,7 +46,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     makeMove(moveCommand, ctx.session);
                 }
                 case LEAVE -> leave(ctx.session);
-                case RESIGN -> resign(ctx.session);
+                case RESIGN -> resign(command, ctx.session);
             }
         } catch (Exception ex) {
             connections.sendToOne(ctx.session, new ErrorMessage("Error: " + ex.getMessage()));
@@ -87,8 +87,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         //add code here
     }
 
-    public void resign(Session session) {
-        //add code here
+    public void resign(UserGameCommand userGameCommand, Session session) throws ServiceException, DataAccessException {
+        String authToken = userGameCommand.getAuthToken();
+        int gameID = userGameCommand.getGameID();
+        String username = gameService.resign(authToken, gameID);
+        connections.broadcast(gameID, null, new NotificationMessage(username + " has resigned. The game is over."));
     }
 
     private PlayerInfo getContext(String authToken, int gameID) throws ServiceException, DataAccessException {

@@ -181,6 +181,26 @@ public class GameService {
         return new MoveResult(playerInfo.username(), game, move, status);
     }
 
+    public String resign(String authToken, int gameID) throws ServiceException, DataAccessException {
+        PlayerInfo playerInfo = getPlayerInfo(authToken, gameID);
+
+        if (playerInfo.role() == PlayerInfo.Role.OBSERVER) {
+            throw new BadRequestException("Observers cannot resign");
+        }
+
+        GameData gameData = playerInfo.gameData();
+        ChessGame game = gameData.chessGame();
+
+        if (game.isGameOver()) {
+            throw new BadRequestException("Game is already over");
+        }
+
+        game.setGameOverToTrue();
+        gameDAO.updateGameState(gameID, game);
+
+        return playerInfo.username();
+    }
+
     private PlayerInfo getPlayerInfo(String authToken, int gameID) throws DataAccessException, ServiceException {
         if (authToken == null) {
             throw new UnauthorizedException();

@@ -53,6 +53,10 @@ public class WebSocketFacade extends Endpoint {
         send(new MakeMoveCommand(authToken, gameID, move));
     }
 
+    public void resign(String authToken, int gameID) throws ClientException {
+        send(new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID));
+    }
+
     public void close() {
         try {
             session.close();
