@@ -11,61 +11,11 @@ import static ui.EscapeSequences.BLACK_ROOK;
 
 public class BoardRenderer {
     public static String renderBoard(ChessGame.TeamColor currentTeam, ChessGame chessGame) {
-        var sb = new StringBuilder();
-        int colorInt = 1;
-
-        if (currentTeam == ChessGame.TeamColor.WHITE) {
-            sb.append("   \u2003a \u2003b \u2003c \u2003d \u2003e \u2003f \u2003g \u2003h \n");
-        } else {
-            sb.append("   \u2003h \u2003g \u2003f \u2003e \u2003d \u2003c \u2003b \u2003a \n");
-        }
-
-        for (int i = 0; i < 8; i ++) {
-
-            if (currentTeam == ChessGame.TeamColor.WHITE) {
-                sb.append(" ").append(8 - i).append(" ");
-            } else {
-                sb.append(" ").append(i + 1).append(" ");
-            }
-
-            for (int j = 0; j < 8; j ++) {
-                if (colorInt == 1) {
-                    sb.append(SET_BG_COLOR_TAN);
-                    colorInt = -1;
-                } else {
-                    sb.append(SET_BG_COLOR_BROWN);
-                    colorInt = 1;
-                }
-
-                if (currentTeam == ChessGame.TeamColor.WHITE) {
-                    sb.append(printPiece(chessGame.getBoard().getPiece(new ChessPosition(8 - i, j + 1))));
-                } else {
-                    sb.append(printPiece(chessGame.getBoard().getPiece(new ChessPosition(i + 1, 8 - j))));
-                }
-
-                sb.append(RESET_BG_COLOR);
-            }
-
-            if (currentTeam == ChessGame.TeamColor.WHITE) {
-                sb.append(" ").append(8 - i).append("\n");
-            } else {
-                sb.append(" ").append(i + 1).append("\n");
-            }
-
-            colorInt = -1 * colorInt;
-
-        }
-
-        if (currentTeam == ChessGame.TeamColor.WHITE) {
-            sb.append("   \u2003a \u2003b \u2003c \u2003d \u2003e \u2003f \u2003g \u2003h");
-        } else {
-            sb.append("   \u2003h \u2003g \u2003f \u2003e \u2003d \u2003c \u2003b \u2003a");
-        }
-
-        return sb.toString();
+        return renderValidMoves(currentTeam, chessGame, null, new ArrayList<>());
     }
 
-    public static String renderValidMoves(ChessGame.TeamColor currentTeam, ChessGame chessGame, ChessPosition piecePosition, Collection<ChessMove> validMoves) {
+    public static String renderValidMoves(ChessGame.TeamColor currentTeam, ChessGame chessGame, ChessPosition piecePosition,
+                                          Collection<ChessMove> validMoves) {
         List<ChessPosition> validPositions = new ArrayList<>();
 
         for (ChessMove validMove : validMoves) {
@@ -102,20 +52,20 @@ public class BoardRenderer {
                 if (currentTeam == ChessGame.TeamColor.WHITE) {
                     thisPosition = new ChessPosition(8 - i, j + 1);
                     if (validPositions.contains(thisPosition) && colorInt == 1) {
-                        sb.append(SET_BG_COLOR_LIGHT_GREEN);
-                    } else if (validPositions.contains(thisPosition) && colorInt == -1) {
                         sb.append(SET_BG_COLOR_DARKER_GREEN);
-                    } else if (piecePosition.equals(thisPosition)) {
+                    } else if (validPositions.contains(thisPosition) && colorInt == -1) {
+                        sb.append(SET_BG_COLOR_LIGHT_GREEN);
+                    } else if (thisPosition.equals(piecePosition)) {
                         sb.append(SET_BG_COLOR_SOFT_YELLOW);
                     }
                     sb.append(printPiece(chessGame.getBoard().getPiece(thisPosition)));
                 } else {
                     thisPosition = new ChessPosition(i + 1, 8 - j);
                     if (validPositions.contains(thisPosition) && colorInt == 1) {
-                        sb.append(SET_BG_COLOR_LIGHT_GREEN);
-                    } else if (validPositions.contains(thisPosition) && colorInt == -1) {
                         sb.append(SET_BG_COLOR_DARKER_GREEN);
-                    } else if (piecePosition.equals(thisPosition)) {
+                    } else if (validPositions.contains(thisPosition) && colorInt == -1) {
+                        sb.append(SET_BG_COLOR_LIGHT_GREEN);
+                    } else if (thisPosition.equals(piecePosition)) {
                         sb.append(SET_BG_COLOR_SOFT_YELLOW);
                     }
                     sb.append(printPiece(chessGame.getBoard().getPiece(thisPosition)));
