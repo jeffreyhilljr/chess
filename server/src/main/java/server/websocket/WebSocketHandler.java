@@ -69,7 +69,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         ChessMove move = makeMoveCommand.getMove();
         MoveResult moveResult = gameService.makeMove(authToken, gameID, move);
         connections.broadcast(gameID, null, new LoadGameMessage(moveResult.game()));
-        String moveMessage = moveResult.moveUsername() + " moved " + moveResult.move().getStartPosition() + " to " + moveResult.move().getEndPosition() + ".";
+        String moveMessage = moveResult.moveUsername() + " moved " + moveResult.move().getStartPosition().toConsole()
+                + " to " + moveResult.move().getEndPosition().toConsole() + ".";
         connections.broadcast(gameID, session, new NotificationMessage(moveMessage));
         if (moveResult.status() != null) {
             connections.broadcast(gameID, null, new NotificationMessage(moveResult.status()));

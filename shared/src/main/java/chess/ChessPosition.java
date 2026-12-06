@@ -52,4 +52,9 @@ public class ChessPosition {
     public String toString() {
         return String.format("(%d, %d)", row, col);
     }
+
+    public String toConsole() {
+        String colLetter = String.valueOf((char) ('a' + col - 1));
+        return String.format("%s%d", colLetter, row);
+    }
 }
