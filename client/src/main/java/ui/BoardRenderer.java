@@ -1,8 +1,9 @@
 package ui;
 
-import chess.ChessGame;
-import chess.ChessPiece;
-import chess.ChessPosition;
+import chess.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 
 import static ui.EscapeSequences.*;
 import static ui.EscapeSequences.BLACK_PAWN;
@@ -40,6 +41,84 @@ public class BoardRenderer {
                     sb.append(printPiece(chessGame.getBoard().getPiece(new ChessPosition(8 - i, j + 1))));
                 } else {
                     sb.append(printPiece(chessGame.getBoard().getPiece(new ChessPosition(i + 1, 8 - j))));
+                }
+
+                sb.append(RESET_BG_COLOR);
+            }
+
+            if (currentTeam == ChessGame.TeamColor.WHITE) {
+                sb.append(" ").append(8 - i).append("\n");
+            } else {
+                sb.append(" ").append(i + 1).append("\n");
+            }
+
+            colorInt = -1 * colorInt;
+
+        }
+
+        if (currentTeam == ChessGame.TeamColor.WHITE) {
+            sb.append("   \u2003a \u2003b \u2003c \u2003d \u2003e \u2003f \u2003g \u2003h");
+        } else {
+            sb.append("   \u2003h \u2003g \u2003f \u2003e \u2003d \u2003c \u2003b \u2003a");
+        }
+
+        return sb.toString();
+    }
+
+    public static String renderValidMoves(ChessGame.TeamColor currentTeam, ChessGame chessGame, ChessPosition piecePosition, Collection<ChessMove> validMoves) {
+        List<ChessPosition> validPositions = new ArrayList<>();
+
+        for (ChessMove validMove : validMoves) {
+            validPositions.add(validMove.getEndPosition());
+        }
+
+        var sb = new StringBuilder();
+        int colorInt = 1;
+
+        if (currentTeam == ChessGame.TeamColor.WHITE) {
+            sb.append("   \u2003a \u2003b \u2003c \u2003d \u2003e \u2003f \u2003g \u2003h \n");
+        } else {
+            sb.append("   \u2003h \u2003g \u2003f \u2003e \u2003d \u2003c \u2003b \u2003a \n");
+        }
+
+        for (int i = 0; i < 8; i ++) {
+
+            if (currentTeam == ChessGame.TeamColor.WHITE) {
+                sb.append(" ").append(8 - i).append(" ");
+            } else {
+                sb.append(" ").append(i + 1).append(" ");
+            }
+
+            for (int j = 0; j < 8; j ++) {
+                if (colorInt == 1) {
+                    sb.append(SET_BG_COLOR_TAN);
+                    colorInt = -1;
+                } else {
+                    sb.append(SET_BG_COLOR_BROWN);
+                    colorInt = 1;
+                }
+
+                ChessPosition thisPosition;
+                if (currentTeam == ChessGame.TeamColor.WHITE) {
+                    thisPosition = new ChessPosition(8 - i, j + 1);
+                    if (validPositions.contains(thisPosition) && colorInt == 1) {
+                        sb.append(SET_BG_COLOR_LIGHT_GREEN);
+                    } else if (validPositions.contains(thisPosition) && colorInt == -1) {
+                        sb.append(SET_BG_COLOR_DARKER_GREEN);
+                    } else if (piecePosition.equals(thisPosition)) {
+                        sb.append(SET_BG_COLOR_SOFT_YELLOW);
+                    }
+                    sb.append(printPiece(chessGame.getBoard().getPiece(thisPosition)));
+                } else {
+                    thisPosition = new ChessPosition(i + 1, 8 - j);
+                    if (validPositions.contains(thisPosition) && colorInt == 1) {
+                        sb.append(SET_BG_COLOR_LIGHT_GREEN);
+                    } else if (validPositions.contains(thisPosition) && colorInt == -1) {
+                        sb.append(SET_BG_COLOR_DARKER_GREEN);
+                    } else if (piecePosition.equals(thisPosition)) {
+                        sb.append(SET_BG_COLOR_SOFT_YELLOW);
+                    }
+                    sb.append(printPiece(chessGame.getBoard().getPiece(thisPosition)));
                 }
 
                 sb.append(RESET_BG_COLOR);

@@ -347,7 +347,30 @@ public class ChessClientREPL implements ServerMessageObserver {
     }
 
     private String highlightLegalMoves(String[] params) {
-        return "Add code here";
+        if (params.length != 1) {
+            return "highlight <PIECE_LOCATION>";
+        }
+
+        if (params[0].length() != 2) {
+            return "Please type the column letter then the row number for the piece location (ex: a1)";
+        }
+
+        if (!Character.isLetter(params[0].charAt(0)) || !Character.isDigit(params[0].charAt(1))) {
+            return "Please type the column letter then the row number for the piece location (ex: a1)";
+        }
+
+        if (params[0].charAt(0) > 'h' || params[0].charAt(1) > '8' || params[0].charAt(1) < '1') {
+            return "Please type a valid column letter and row number combination";
+        }
+
+        int col = params[0].charAt(0) - 'a' + 1;
+        int row = Integer.parseInt(params[0].substring(1));
+
+        ChessPosition piecePosition = new ChessPosition(row, col);
+
+        Collection<ChessMove> validMoves = currentGame.validMoves(piecePosition);
+
+        return renderValidMoves(currentTeam, currentGame, piecePosition, validMoves);
     }
 
     private String help() {
