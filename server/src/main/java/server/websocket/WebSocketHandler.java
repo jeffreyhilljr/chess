@@ -1,5 +1,6 @@
 package server.websocket;
 
+import chess.ChessGame;
 import chess.ChessMove;
 import chess.ChessPiece;
 import com.google.gson.Gson;
@@ -13,7 +14,6 @@ import service.*;
 import websocket.commands.*;
 import websocket.messages.*;
 
-import java.util.Locale;
 import java.util.Objects;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
@@ -70,9 +70,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         String authToken = makeMoveCommand.getAuthToken();
         int gameID = makeMoveCommand.getGameID();
         ChessMove move = makeMoveCommand.getMove();
+        ChessGame preMoveGame = gameService.getGame(gameID, authToken).chessGame();
+        ChessPiece piece = preMoveGame.getBoard().getPiece(move.getStartPosition());
+
         MoveResult moveResult = gameService.makeMove(authToken, gameID, move);
         connections.broadcast(gameID, null, new LoadGameMessage(moveResult.game()));
-        ChessPiece piece = moveResult.game().getBoard().getPiece(moveResult.move().getEndPosition());
         String moveMessage = moveResult.moveUsername() + " moved " + piece.getPieceType().toString().toLowerCase()
                 + " " + moveResult.move().getStartPosition().toConsole() + " to " + moveResult.move().getEndPosition().toConsole();
         connections.broadcast(gameID, session, new NotificationMessage(moveMessage));

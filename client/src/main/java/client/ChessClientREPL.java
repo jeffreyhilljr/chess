@@ -2,6 +2,7 @@ package client;
 
 import chess.ChessGame;
 import chess.ChessMove;
+import chess.ChessPiece;
 import chess.ChessPosition;
 import client.websocket.ServerMessageObserver;
 import client.websocket.WebSocketFacade;
@@ -35,6 +36,7 @@ public class ChessClientREPL implements ServerMessageObserver {
     private Integer currentGameInternalID = null;
     private ChessGame currentGame = null;
     private ChessGame.TeamColor currentTeam = null;
+    Scanner scanner = new Scanner(System.in);
 
     public ChessClientREPL(ServerFacade facade) {
         this.facade = facade;
@@ -42,7 +44,6 @@ public class ChessClientREPL implements ServerMessageObserver {
 
     public void run() {
         System.out.println(welcome("Welcome to Chess! Here are some helpful commands:"));
-        Scanner scanner = new Scanner(System.in);
         System.out.println(help());
 
         while (!currentState.equals(State.QUIT)) {
@@ -305,7 +306,27 @@ public class ChessClientREPL implements ServerMessageObserver {
         int startRow = Integer.parseInt(params[0].substring(1));
         int endRow = Integer.parseInt(params[1].substring(1));
 
-        ChessMove move = new ChessMove(new ChessPosition(startRow, startColumn), new ChessPosition(endRow, endColumn), null);
+        ChessPiece.PieceType promotionPiece = null;
+
+        if (currentGame.getBoard().getPiece(new ChessPosition(startRow, startColumn)).getPieceType() == ChessPiece.PieceType.PAWN) {
+            if (currentTeam == ChessGame.TeamColor.WHITE && endRow == 8) {
+                System.out.print("Promote to [q/r/b/n]: ");
+                String pieceChar = scanner.nextLine().trim();
+                if (pieceChar.equals("q")) {
+                    promotionPiece = ChessPiece.PieceType.QUEEN;
+                } else if (pieceChar.equals("r")) {
+                    promotionPiece = ChessPiece.PieceType.ROOK;
+                } else if (pieceChar.equals("b")) {
+                    promotionPiece = ChessPiece.PieceType.BISHOP;
+                } else if (pieceChar.equals("n")) {
+                    promotionPiece = ChessPiece.PieceType.KNIGHT;
+                } else {
+                    return "please select the promotion piece by typing a the corresponding letter";
+                }
+            }
+        }
+
+        ChessMove move = new ChessMove(new ChessPosition(startRow, startColumn), new ChessPosition(endRow, endColumn), promotionPiece);
         ws.makeMove(authToken, gamesIDList.get(currentGameInternalID - 1), move);
 
         return null;
