@@ -18,8 +18,10 @@ public class BoardRenderer {
                                           Collection<ChessMove> validMoves) {
         List<ChessPosition> validPositions = new ArrayList<>();
 
-        for (ChessMove validMove : validMoves) {
-            validPositions.add(validMove.getEndPosition());
+        if (validMoves != null) {
+            for (ChessMove validMove : validMoves) {
+                validPositions.add(validMove.getEndPosition());
+            }
         }
 
         var sb = new StringBuilder();
